@@ -1,6 +1,9 @@
 import firebase from "firebase/compat/app";
 import "firebase/compat/auth";
 import "firebase/compat/database";
+import { getReactNativePersistence } from "firebase/auth/react-native";
+import { initializeAuth } from "firebase/auth/react-native"; 
+import AsyncStorage from '@react-native-async-storage/async-storage'
 const firebaseConfig = {
   apiKey: "AIzaSyAzaNOZnYHVlNxLoeQKPgJw2wIey0XfJMY",
   authDomain: "icourse-cb97d.firebaseapp.com",
@@ -11,6 +14,9 @@ const firebaseConfig = {
   measurementId: "G-KJVTBMTZGH",
 };
 if (!firebase.apps.length) {
-  firebase.initializeApp(firebaseConfig);
+   firebase.initializeApp(firebaseConfig);
+   initializeAuth(firebase.initializeApp(firebaseConfig),{
+    persistence:getReactNativePersistence(AsyncStorage),
+   })
 }
 export { firebase };

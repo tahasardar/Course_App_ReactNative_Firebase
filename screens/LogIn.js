@@ -35,11 +35,6 @@ export default function LogIn() {
                   .then((e) => {
                     nav.replace("Dash");
                     setVisible(false);
-                    const a = CommonActions.reset({
-                      index: 0,
-                      routes: [{ name: "Dash" }],
-                    });
-                    nav.dispatch(a);
                   })
                   .catch((e) => {
                     setMsg("پاسورد یێ خەلەتە");
