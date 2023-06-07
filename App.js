@@ -20,6 +20,9 @@ export default function App() {
     async function prepare() {
       await Splash.preventAutoHideAsync();
       setCheckUser(firebase.auth().currentUser!=null);
+      if(CheckUser){
+        alert('yes')
+      }
     }
     prepare();
   }, []);

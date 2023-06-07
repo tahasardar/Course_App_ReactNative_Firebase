@@ -18,10 +18,14 @@ export default function LogIn() {
   function changeVisible() {
     setIsFocus(!isFocus);
   }
-  useLayoutEffect(()=>{
-    if(firebase.auth().currentUser!=null){
-      nav.replace('Dash');
-    }
+  useEffect(()=>{
+    const ifuser = firebase.auth().onAuthStateChanged((user)=>{
+      if(user){
+        nav.replace('Dash')
+        alert('yes')
+      }
+    })
+    return () => ifuser();
   },[])
   function SignIn(emails, passwords) {
     setVisible(false);

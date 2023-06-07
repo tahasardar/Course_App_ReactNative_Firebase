@@ -1,16 +1,24 @@
 import { View, Text, SafeAreaView, Image, TouchableOpacity } from "react-native";
-import React, { useLayoutEffect } from "react";
+import React, { useEffect, useLayoutEffect } from "react";
 import Fonts from "../styles/Fonts";
 import {firebase} from '../Firebase';
 import { useNavigation } from "@react-navigation/native";
 export default function Main() {
   const nav = useNavigation();
   
+  useEffect(()=>{
+    const ifuser = firebase.auth().onAuthStateChanged((user)=>{
+      if(user){
+        nav.replace('Dash')
+        alert('yes')
+      }
+    })
+    return () => ifuser();
+  },[nav])
   function goToSignIn(){
     nav.navigate("LogIn")
   }
   function goToSignUp(){
-    
     nav.navigate("SignUp")
   }
   return (
