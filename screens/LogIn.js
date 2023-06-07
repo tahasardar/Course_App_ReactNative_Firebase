@@ -7,7 +7,7 @@ import Button from "../components/Button";
 import { validateEmail } from "../functions/Validation";
 import SnackBars from "../components/SnackBars";
 import { firebase } from "../Firebase";
-import { useNavigation } from "@react-navigation/native";
+import { useNavigation, CommonActions } from "@react-navigation/native";
 export default function LogIn() {
   const [isFocus, setIsFocus] = useState(false);
   const [visible, setVisible] = useState(false);
@@ -18,15 +18,7 @@ export default function LogIn() {
   function changeVisible() {
     setIsFocus(!isFocus);
   }
-  useEffect(()=>{
-    const ifuser = firebase.auth().onAuthStateChanged((user)=>{
-      if(user){
-        nav.replace('Dash')
-        alert('yes')
-      }
-    })
-    return () => ifuser();
-  },[])
+
   function SignIn(emails, passwords) {
     setVisible(false);
     if (emails.length > 0) {
@@ -41,8 +33,13 @@ export default function LogIn() {
                   .auth()
                   .signInWithEmailAndPassword(emails, passwords)
                   .then((e) => {
-                    nav.replace('Dash',{});
+                    nav.replace("Dash");
                     setVisible(false);
+                    const a = CommonActions.reset({
+                      index: 0,
+                      routes: [{ name: "Dash" }],
+                    });
+                    nav.dispatch(a);
                   })
                   .catch((e) => {
                     setMsg("پاسورد یێ خەلەتە");

@@ -1,4 +1,4 @@
-import React, {useEffect, useState } from "react";
+import React, {useEffect, useLayoutEffect, useState } from "react";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { NavigationContainer } from "@react-navigation/native";
 import { useFonts } from "expo-font";
@@ -16,13 +16,17 @@ export default function App() {
     'rabar': require("./fonts/rabar.ttf"),
   });
  
+  useLayoutEffect(()=>{
+    const sub = firebase.auth().onAuthStateChanged((user)=>{
+      if(user){
+        alert('yes')
+      }
+    })
+    return ()=> sub();
+  },[])
   useEffect(() => {
     async function prepare() {
       await Splash.preventAutoHideAsync();
-      setCheckUser(firebase.auth().currentUser!=null);
-      if(CheckUser){
-        alert('yes')
-      }
     }
     prepare();
   }, []);
@@ -38,7 +42,7 @@ export default function App() {
           screenOptions={{
             headerShown: false,
           }}
-          initialRouteName={CheckUser?"Dash":"Home"}
+          initialRouteName={"Home"}
         >
           <Stack.Screen name="Home" component={Main} />
           <Stack.Screen name="LogIn" component={LogIn} />

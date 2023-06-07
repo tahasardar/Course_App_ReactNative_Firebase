@@ -6,15 +6,6 @@ import { useNavigation } from "@react-navigation/native";
 export default function Main() {
   const nav = useNavigation();
   
-  useEffect(()=>{
-    const ifuser = firebase.auth().onAuthStateChanged((user)=>{
-      if(user){
-        nav.replace('Dash')
-        alert('yes')
-      }
-    })
-    return () => ifuser();
-  },[nav])
   function goToSignIn(){
     nav.navigate("LogIn")
   }
