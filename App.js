@@ -9,11 +9,14 @@ import SignUp from "./screens/SignUp";
 import Dashboard from "./screens/Dashboard";
 import DarkTheme from "./theme/DarkTheme";
 import LightTheme from "./theme/LightTheme";
-import { firebase } from "./Firebase";
 import { AppContext } from "./context/AppContext";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import Root from "./screens/Root";
+import Learn from "./screens/Learn";
 export default function App() {
   const Stack = createNativeStackNavigator();
   const [isDarkTheme, setIsDarkTheme] = useState(false);
+  const [rootname, setRootname] = useState("Home");
   const appContext = useMemo(() => {
     return {
       isDarkTheme,
@@ -30,7 +33,19 @@ export default function App() {
     async function prepare() {
       await Splash.preventAutoHideAsync();
     }
-
+    async function GetStuff() {
+      await AsyncStorage.getItem("islogin").then((e) => {
+          setRootname(e);
+      });
+      await AsyncStorage.getItem("theme").then((e) => {
+        if (e === "yes") {
+          setIsDarkTheme(false);
+        } else {
+          setIsDarkTheme(true);
+        }
+      });
+    }
+    GetStuff();
     prepare();
   }, []);
 
@@ -44,15 +59,17 @@ export default function App() {
     <NavigationContainer theme={isDarkTheme ? DarkTheme : LightTheme}>
       <AppContext.Provider value={appContext}>
         <Stack.Navigator
+          initialRouteName={rootname}
           screenOptions={{
             headerShown: false,
             animation: "slide_from_left",
           }}
         >
           <Stack.Screen name="Home" component={Main} />
-          <Stack.Screen name="Dash" component={Dashboard} />
+          <Stack.Screen name="Dash" component={Root} />
           <Stack.Screen name="LogIn" component={LogIn} />
           <Stack.Screen name="SignUp" component={SignUp} />
+          <Stack.Screen name="Learn" component={Learn} />
         </Stack.Navigator>
       </AppContext.Provider>
     </NavigationContainer>

@@ -1,4 +1,11 @@
-import { View, SafeAreaView, Image, Text ,ActivityIndicator} from "react-native";
+import {
+  View,
+  SafeAreaView,
+  Image,
+  KeyboardAvoidingView,
+  Text,
+  ActivityIndicator,
+} from "react-native";
 import React, { useState } from "react";
 import { StatusBar } from "expo-status-bar";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
@@ -20,11 +27,15 @@ export default function LogIn() {
   function _SignIn() {
     SignIn(email, password, setVisible, setMsg, setShowLoad);
   }
-  const {colors} = useTheme();
+  const { colors } = useTheme();
+  const keyboardBehavior = Platform.OS === "ios" ? "padding" : "height";
   return (
     <>
       <StatusBar style="auto" animated hideTransitionAnimation="slide" />
-      <SafeAreaView className="flex-1 items-center justify-center">
+      <KeyboardAvoidingView
+        behavior={keyboardBehavior}
+        className="flex-1 items-center justify-center"
+      >
         <View className="items-center">
           <Image
             className="w-52 h-16"
@@ -59,12 +70,11 @@ export default function LogIn() {
             />
             <View className="mt-4">
               <Button visible={showLoad} aciton={_SignIn} name={"چوونە ژوور"} />
-       
             </View>
           </View>
         </View>
         <SnackBars visible={visible} text={msg} />
-      </SafeAreaView>
+      </KeyboardAvoidingView>
     </>
   );
 }

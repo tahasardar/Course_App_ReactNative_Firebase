@@ -1,4 +1,4 @@
-import { View, SafeAreaView, Image } from "react-native";
+import { View, SafeAreaView, Image, KeyboardAvoidingView, Platform } from "react-native";
 import React, { useState } from "react";
 import { StatusBar } from "expo-status-bar";
 import Input from "../components/Input";
@@ -16,17 +16,18 @@ export default function SignUp() {
   const [visibile, setVisibile] = useState(false);
   const [showLoad, setShowLoad] = useState(false);
   const [msg, setMsg] = useState("");
-  const {colors}=useTheme();
+  const { colors } = useTheme();
   function changeVisible() {
     setIsFocus(!isFocus);
   }
   function register() {
     SignUps(email, password, fname, lname, setMsg, setVisibile, setShowLoad);
   }
+  const keyboardBehavior = Platform.OS === "ios" ? "padding" : "height";
   return (
     <>
       <StatusBar style="auto" animated hideTransitionAnimation="slide" />
-      <SafeAreaView className="flex-1 items-center justify-center">
+      <KeyboardAvoidingView  behavior={keyboardBehavior} className="flex-1 items-center justify-center">
         <View className="items-center">
           <Image
             className="w-52 h-16"
@@ -38,14 +39,26 @@ export default function SignUp() {
               isPassword={false}
               onTextChange={(e) => setFname(e)}
               right={true}
-              icon={<Feather name="user" color={colors.placeholderColor} size={20} />}
+              icon={
+                <Feather
+                  name="user"
+                  color={colors.placeholderColor}
+                  size={20}
+                />
+              }
             />
             <Input
               pholder={"ناڤێ تە یێ دوماهیکێ"}
               isPassword={false}
               onTextChange={(e) => setLname(e)}
               right={true}
-              icon={<Feather name="user-check" color={colors.placeholderColor} size={20} />}
+              icon={
+                <Feather
+                  name="user-check"
+                  color={colors.placeholderColor}
+                  size={20}
+                />
+              }
             />
             <Input
               pholder={"ئیمێلەکی بدانە"}
@@ -81,7 +94,7 @@ export default function SignUp() {
         </View>
 
         <SnackBars visible={visibile} text={msg} />
-      </SafeAreaView>
+      </KeyboardAvoidingView>
     </>
   );
 }

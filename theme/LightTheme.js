@@ -5,7 +5,7 @@ const DefaultTheme = {
         text:'#000',
         card:'#fff',
         placeholderColor:'indigo',
-
+        bottom:'#fff',
     }
 };
 
