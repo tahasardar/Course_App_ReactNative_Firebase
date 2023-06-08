@@ -9,9 +9,10 @@ import {
 import React, { useCallback, useEffect, useLayoutEffect } from "react";
 import Fonts from "../styles/Fonts";
 import { firebase } from "../Firebase";
-import { useNavigation } from "@react-navigation/native";
+import { useNavigation ,useTheme} from "@react-navigation/native";
 import { StatusBar } from "expo-status-bar";
 export default function Main() {
+  const {colors}=useTheme();
   const nav = useNavigation();
   useEffect(() => {
     firebase.auth().onAuthStateChanged((user) => {
@@ -38,10 +39,10 @@ export default function Main() {
             className="w-52 h-16"
             source={require("../assets/icourse.png")}
           />
-          <Text style={Fonts.rabar} className="text-black text-xl mb-2">
+          <Text style={[Fonts.rabar,{color:colors.text}]} className="text-xl mb-2">
             ب خێرهاتی بەرێز
           </Text>
-          <Text style={Fonts.rabar} className="text-black text-center mx-10">
+          <Text style={[Fonts.rabar,{color:colors.text}]} className="text-center mx-10">
             ئەڤ پروگرامە یێ گرێدایە ب فێربونا زمانێ ئینگلیزی ڤە ب رێکا کورسێت
             سەردەمیانە دێ هێیە فێرکرن
           </Text>

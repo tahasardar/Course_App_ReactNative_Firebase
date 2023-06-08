@@ -6,6 +6,7 @@ import Input from "../components/Input";
 import Button from "../components/Button";
 import { SignIn } from "../functions/Function";
 import SnackBars from "../components/SnackBars";
+import { useTheme } from "@react-navigation/native";
 export default function LogIn() {
   const [isFocus, setIsFocus] = useState(false);
   const [visible, setVisible] = useState(false);
@@ -19,7 +20,7 @@ export default function LogIn() {
   function _SignIn() {
     SignIn(email, password, setVisible, setMsg, setShowLoad);
   }
-
+  const {colors} = useTheme();
   return (
     <>
       <StatusBar style="auto" animated hideTransitionAnimation="slide" />
@@ -36,7 +37,7 @@ export default function LogIn() {
                 <MaterialCommunityIcons
                   name="email-outline"
                   size={20}
-                  color={"indigo"}
+                  color={colors.placeholderColor}
                 />
               }
               pholder={"ئیمێل"}
@@ -50,7 +51,7 @@ export default function LogIn() {
                   onPress={changeVisible}
                   name={isFocus ? "eye-off" : "eye"}
                   size={20}
-                  color={"indigo"}
+                  color={colors.placeholderColor}
                 />
               }
               pholder={"پاسورد"}

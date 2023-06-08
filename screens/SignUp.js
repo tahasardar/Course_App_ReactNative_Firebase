@@ -6,6 +6,7 @@ import Button from "../components/Button";
 import { SignUps } from "../functions/Function";
 import { Feather, MaterialCommunityIcons } from "@expo/vector-icons";
 import SnackBars from "../components/SnackBars";
+import { useTheme } from "@react-navigation/native";
 export default function SignUp() {
   const [isFocus, setIsFocus] = useState(false);
   const [fname, setFname] = useState("");
@@ -15,6 +16,7 @@ export default function SignUp() {
   const [visibile, setVisibile] = useState(false);
   const [showLoad, setShowLoad] = useState(false);
   const [msg, setMsg] = useState("");
+  const {colors}=useTheme();
   function changeVisible() {
     setIsFocus(!isFocus);
   }
@@ -36,14 +38,14 @@ export default function SignUp() {
               isPassword={false}
               onTextChange={(e) => setFname(e)}
               right={true}
-              icon={<Feather name="user" color={"indigo"} size={20} />}
+              icon={<Feather name="user" color={colors.placeholderColor} size={20} />}
             />
             <Input
               pholder={"ناڤێ تە یێ دوماهیکێ"}
               isPassword={false}
               onTextChange={(e) => setLname(e)}
               right={true}
-              icon={<Feather name="user-check" color={"indigo"} size={20} />}
+              icon={<Feather name="user-check" color={colors.placeholderColor} size={20} />}
             />
             <Input
               pholder={"ئیمێلەکی بدانە"}
@@ -54,7 +56,7 @@ export default function SignUp() {
               icon={
                 <MaterialCommunityIcons
                   name="email-outline"
-                  color={"indigo"}
+                  color={colors.placeholderColor}
                   size={20}
                 />
               }
@@ -66,7 +68,7 @@ export default function SignUp() {
                   onPress={changeVisible}
                   name={isFocus ? "eye-off" : "eye"}
                   size={20}
-                  color={"indigo"}
+                  color={colors.placeholderColor}
                 />
               }
               pholder={"پاسوردەکی دروست بکە"}
