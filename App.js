@@ -7,7 +7,6 @@ import Main from "./screens/Main";
 import LogIn from "./screens/LogIn";
 import SignUp from "./screens/SignUp";
 import Dashboard from "./screens/Dashboard";
-import { firebase } from "./Firebase";
 export default function App() {
   const Stack = createNativeStackNavigator();
 

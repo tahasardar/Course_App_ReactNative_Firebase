@@ -1,0 +1,129 @@
+import { firebase } from "../Firebase";
+import { validateEmail } from "./Validation";
+import { Alert } from "react-native";
+
+export function SignUps(_email, _pass, _fname, _lname, setMsg, setVisibile,setShowLoad) {
+  setVisibile(false);
+  if (_fname.length > 0) {
+    if (_lname.length > 0) {
+      if (_email.length > 0) {
+        if (_pass.length > 0) {
+          if (_pass.length >= 6) {
+            firebase
+              .auth()
+              .fetchSignInMethodsForEmail(_email)
+              .then((e) => {
+                if (e.length <= 0) {
+                  setShowLoad(true);
+                  firebase
+                    .auth()
+                    .createUserWithEmailAndPassword(_email.trim(), _pass)
+                    .then((e) => {
+                      e.user
+                        .sendEmailVerification()
+                        .then((s) => {
+                          setShowLoad(false);
+                          firebase
+                            .database()
+                            .ref("users")
+                            .child(e.user.uid)
+                            .set({
+                              fname: _fname.toLowerCase(),
+                              lname: _lname.toLowerCase(),
+                              userId: e.user.uid,
+                              userEmail: e.user.email,
+                              progress: 0,
+                              subscription: false,
+                            })
+                            .then((s) => {
+                              Alert.alert("پاسوردێ خو ژبیر نەکە",_pass,[{text:'باشە'}]);
+                            })
+                            .finally((e) => {
+                              firebase.database().ref("users").off();
+                            });
+                        })
+                        .catch((e) => {
+                          alert(e);
+                          setShowLoad(false);
+                        });
+                    })
+                    .catch((e) => {
+                      alert(e);
+                      setShowLoad(false);
+                    });
+                } else {
+                  setShowLoad(false);
+                  setMsg("ئەڤ ئیمێلە یێ بکارهاتی");
+                  setVisibile(true);
+                }
+              });
+          }else{
+            setMsg('دڤێت پاسورد ژ 6 پیتا کێمتر نەبیت')
+            setVisibile(true);
+          
+          }
+        } else {
+          setMsg("پاسوردی بدانە");
+          setVisibile(true);
+        }
+      } else {
+        setMsg("ئیمێلی  بدانە");
+        setVisibile(true);
+      }
+    } else {
+      setMsg("ناڤێ خو یێ دوماهێ بدانە");
+      setVisibile(true);
+    }
+  } else {
+    setMsg("ناڤێ خو یێ دەستپێکێ بدانە");
+    setVisibile(true);
+  }
+}
+
+export function SignIn(emails, passwords, setVisible, setMsg,setShowLoad) {
+  setVisible(false);
+  if (emails.length > 0) {
+    if (passwords.length > 0) {
+      if (validateEmail(emails)) {
+        firebase
+          .auth()
+          .fetchSignInMethodsForEmail(emails.trim())
+          .then((e) => {
+            if (e.length != 0) {
+              setShowLoad(true);
+              firebase
+                .auth()
+                .signInWithEmailAndPassword(emails.trim(), passwords)
+                .then((e) => {
+                  setVisible(false);
+                  setShowLoad(false);
+                })
+                .catch((e) => {
+                  setShowLoad(false);
+                  setMsg("پاسورد یێ خەلەتە");
+                  setVisible(true);
+                  return;
+                });
+            } else {
+              setShowLoad(false);
+              setMsg("no email");
+              setVisible(true);
+              return;
+            }
+          });
+      } else {
+        setMsg("شیوازێ ئیمێلی نە یێ دروستە");
+        setVisible(true);
+        return;
+      }
+    } else {
+      setMsg("پاسوردی بدانە");
+      setVisible(true);
+      return;
+    }
+  } else {
+    setMsg("ئیمێلی  بدانە");
+    setVisible(true);
+    return;
+  }
+}

@@ -1,67 +1,23 @@
-import { View, SafeAreaView, Image, Text } from "react-native";
-import React, { useEffect, useLayoutEffect, useState } from "react";
+import { View, SafeAreaView, Image, Text ,ActivityIndicator} from "react-native";
+import React, { useState } from "react";
 import { StatusBar } from "expo-status-bar";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import Input from "../components/Input";
 import Button from "../components/Button";
-import { validateEmail } from "../functions/Validation";
+import { SignIn } from "../functions/Function";
 import SnackBars from "../components/SnackBars";
-import { firebase } from "../Firebase";
-import { useNavigation, CommonActions } from "@react-navigation/native";
 export default function LogIn() {
   const [isFocus, setIsFocus] = useState(false);
   const [visible, setVisible] = useState(false);
+  const [showLoad, setShowLoad] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [msg, setMsg] = useState("");
-  const nav = useNavigation();
   function changeVisible() {
     setIsFocus(!isFocus);
   }
-
-  function SignIn(emails, passwords) {
-    setVisible(false);
-    if (emails.length > 0) {
-      if (passwords.length > 0) {
-        if (validateEmail(emails)) {
-          firebase
-            .auth()
-            .fetchSignInMethodsForEmail(emails)
-            .then((e) => {
-              if (e.length != 0) {
-                firebase
-                  .auth()
-                  .signInWithEmailAndPassword(emails, passwords)
-                  .then((e) => {
-                    nav.replace("Dash");
-                    setVisible(false);
-                  })
-                  .catch((e) => {
-                    setMsg("پاسورد یێ خەلەتە");
-                    setVisible(true);
-                    return;
-                  });
-              } else {
-                setMsg("no email");
-                setVisible(true);
-                return;
-              }
-            });
-        } else {
-          setMsg("شیوازێ ئیمێلی نە یێ دروستە");
-          setVisible(true);
-          return;
-        }
-      } else {
-        setMsg("پاسوردی بدانە");
-        setVisible(true);
-        return;
-      }
-    } else {
-      setMsg("ئیمێلی  بدانە");
-      setVisible(true);
-      return;
-    }
+  function _SignIn() {
+    SignIn(email, password, setVisible, setMsg, setShowLoad);
   }
 
   return (
@@ -101,10 +57,8 @@ export default function LogIn() {
               onTextChange={(e) => setPassword(e)}
             />
             <View className="mt-4">
-              <Button
-                aciton={() => SignIn(email, password)}
-                name={"چوونە ژوور"}
-              />
+              <Button visible={showLoad} aciton={_SignIn} name={"چوونە ژوور"} />
+       
             </View>
           </View>
         </View>
