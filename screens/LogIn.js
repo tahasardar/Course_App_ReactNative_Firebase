@@ -85,6 +85,7 @@ export default function LogIn() {
               }
               pholder={"ئیمێل"}
               onTextChange={(e) => setEmail(e)}
+              type={"email-address"}
             />
             <Input
               isPassword={!isFocus}

@@ -5,7 +5,7 @@ import {firebase} from '../Firebase';
 export default function Dashboard() {
     const nav = useNavigation();
   return (
-    <View>
+    <View className='mt-10'>
       <Button title='go' onPress={()=>firebase.auth().signOut()}/>
     </View>
   )

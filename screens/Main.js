@@ -4,25 +4,25 @@ import {
   SafeAreaView,
   Image,
   TouchableOpacity,
+  AppState,
 } from "react-native";
-import React, { useEffect, useLayoutEffect } from "react";
+import React, { useCallback, useEffect, useLayoutEffect } from "react";
 import Fonts from "../styles/Fonts";
 import { firebase } from "../Firebase";
-import { useNavigation, CommonActions } from "@react-navigation/native";
+import { useNavigation } from "@react-navigation/native";
+import { useFocusEffect } from "@react-navigation/native";
 export default function Main() {
   const nav = useNavigation();
   useLayoutEffect(() => {
-    const sub = firebase.auth().onAuthStateChanged((user) => {
+    firebase.auth().onAuthStateChanged((user) => {
       if (user) {
-        const x = CommonActions.reset({
+        nav.reset({
           index: 0,
           routes: [{ name: "Dash" }],
         });
-        nav.dispatch(x);
       }
     });
-    return () => sub();
-  }, []);
+  });
   function goToSignIn() {
     nav.navigate("LogIn");
   }

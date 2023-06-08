@@ -7,6 +7,7 @@ export default function Input({
   icon,
   onTextChange,
   right,
+  type,
 }) {
   return right ? (
     <TextInput
@@ -16,11 +17,13 @@ export default function Input({
       className="min-w-full text-right mt-2"
       contentStyle={Fonts.rabar}
       mode="outlined"
+      keyboardType={type}
       placeholder={pholder}
     />
   ) : (
     <TextInput
       onChangeText={onTextChange}
+      keyboardType={type}
       secureTextEntry={isPassword}
       placeholderTextColor={"indigo"}
       left={<TextInput.Icon icon={() => icon} />}
