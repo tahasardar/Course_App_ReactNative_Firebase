@@ -5,6 +5,7 @@ import {
   Button,
   TouchableOpacity,
   ScrollView,
+  FlatList,
 } from "react-native";
 import React, { useContext, useEffect, useLayoutEffect, useState } from "react";
 import { useNavigation, useTheme } from "@react-navigation/native";
@@ -21,15 +22,31 @@ import {
 import { AppContext } from "../context/AppContext";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import Title from "../components/Title";
+import { fixlevelName, solveData } from "../functions/Function";
+import MainListItem from "../components/MainListItem";
 export default function Dashboard() {
   const nav = useNavigation();
   const [fname, setFname] = useState("");
   const { colors } = useTheme();
+  const [level1, setLevel1] = useState([]);
   const { isDarkTheme, setIsDarkTheme } = useContext(AppContext);
   function setTheme() {
     setIsDarkTheme((c) => !c);
     AsyncStorage.setItem("theme", isDarkTheme ? "yes" : "no");
   }
+  useEffect(() => {
+    async function getlevel() {
+      await firebase
+        .database()
+        .ref("Courses/English")
+        .once("value")
+        .then((data) => {
+          const item = data.val();
+          setLevel1(solveData(item));
+        });
+    }
+    getlevel();
+  }, []);
   useEffect(() => {
     function getUserInfo() {
       firebase.auth().onAuthStateChanged((user) => {
@@ -86,60 +103,18 @@ export default function Dashboard() {
               />
             </TouchableOpacity>
             <Image
-              className="w-32 h-28"
+              className="w-32 h-12"
               source={require("../assets/icourse.png")}
             />
           </View>
         </View>
-        <View className='bg-gray-200 py-4 mx-1 rounded-md'>
-
-        
-        <Title text={"ئاستێ سەرەتایی"} />
-        <View
-          style={{ backgroundColor: colors.bottom }}
-          className="flex-row shadow-2xl justify-between rounded-md m-4 p-4"
-        >
-          <View className="space-y-3  items-center">
-            <Text
-              className="text-lg"
-              style={[Fonts.rabar, { color: colors.text }]}
-            >
-              A1
-            </Text>
-            <MaterialIcons
-              name="chrome-reader-mode"
-              size={25}
-              color={colors.placeholderColor}
-            />
-          </View>
-          <View className="mx-auto">
-            <Text
-              className="leading-7 ml-16"
-              style={[Fonts.rabar, { color: colors.text }]}
-            >
-              د ڤی ئاستی دا دێ تشین گەلکێن سادە فیربی ژوان ژی پەیڤ و رستە و
-              رێزمانیێ
-            </Text>
-          </View>
-        </View>
-        <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        >
-          <TouchableOpacity onPress={()=>nav.navigate('Learn')} className={`mx-4 ${`bg-indigo-600`} w-[100px] rounded-full shadow-md h-[100px] items-center justify-center`}>
-            <AntDesign name="staro" size={40} color={'white'} />
-            
-          </TouchableOpacity>
-          <TouchableOpacity className={`mx-4 ${`bg-indigo-600`} w-[100px] rounded-full shadow-md h-[100px] items-center justify-center`}>
-            <AntDesign name="staro" size={40} color={'white'} />
-            
-          </TouchableOpacity>
-          <TouchableOpacity className={`mx-4 ${`bg-indigo-600`} w-[100px] rounded-full shadow-md h-[100px] items-center justify-center`}>
-            <AntDesign name="staro" size={40} color={'white'} />
-            
-          </TouchableOpacity>
-        </ScrollView>
-        </View>
+        <FlatList
+          data={level1}
+          key={(item, index) => index.toString()}
+          renderItem={({ item }) => (
+            <MainListItem lessonAction={()=>nav.navigate('Learn')} label={fixlevelName(item.id)} secondData={item} />
+          )}
+        />
       </SafeAreaView>
     </>
   );

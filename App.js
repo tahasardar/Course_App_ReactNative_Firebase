@@ -13,6 +13,7 @@ import { AppContext } from "./context/AppContext";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import Root from "./screens/Root";
 import Learn from "./screens/Learn";
+import SelectContext from "./context/SelectContext";
 export default function App() {
   const Stack = createNativeStackNavigator();
   const [isDarkTheme, setIsDarkTheme] = useState(false);
@@ -35,7 +36,7 @@ export default function App() {
     }
     async function GetStuff() {
       await AsyncStorage.getItem("islogin").then((e) => {
-          setRootname(e);
+        setRootname(e);
       });
       await AsyncStorage.getItem("theme").then((e) => {
         if (e === "yes") {
@@ -56,22 +57,24 @@ export default function App() {
   }
 
   return (
-    <NavigationContainer theme={isDarkTheme ? DarkTheme : LightTheme}>
-      <AppContext.Provider value={appContext}>
-        <Stack.Navigator
-          initialRouteName={rootname}
-          screenOptions={{
-            headerShown: false,
-            animation: "slide_from_left",
-          }}
-        >
-          <Stack.Screen name="Home" component={Main} />
-          <Stack.Screen name="Dash" component={Root} />
-          <Stack.Screen name="LogIn" component={LogIn} />
-          <Stack.Screen name="SignUp" component={SignUp} />
-          <Stack.Screen name="Learn" component={Learn} />
-        </Stack.Navigator>
-      </AppContext.Provider>
-    </NavigationContainer>
+    <SelectContext>
+      <NavigationContainer theme={isDarkTheme ? DarkTheme : LightTheme}>
+        <AppContext.Provider value={appContext}>
+          <Stack.Navigator
+            initialRouteName={rootname}
+            screenOptions={{
+              headerShown: false,
+              animation: "slide_from_left",
+            }}
+          >
+            <Stack.Screen name="Home" component={Main} />
+            <Stack.Screen name="Dash" component={Root} />
+            <Stack.Screen name="LogIn" component={LogIn} />
+            <Stack.Screen name="SignUp" component={SignUp} />
+            <Stack.Screen name="Learn" component={Learn} />
+          </Stack.Navigator>
+        </AppContext.Provider>
+      </NavigationContainer>
+    </SelectContext>
   );
 }

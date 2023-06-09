@@ -1,8 +1,38 @@
 import { firebase } from "../Firebase";
 import { validateEmail } from "./Validation";
 import { Alert } from "react-native";
+export function solveData(item) {
+  const datas = Object.keys(item).map((key, index) => ({
+    id: key,
+    ...item[key],
+  }));
+  return datas;
+}
+export function fixlevelName(n){
+  let name='';
+  switch(n.toLowerCase()){
+    case 'level1':
+      name='ئاستێ سەرەتایی'
+      break;
+    case 'level2':
+      name='ئاستێ ناڤنجیێ'
+      break;
+    case 'level3':
+      name='ئاستێ هەرەباش'
+      break;
 
-export function SignUps(_email, _pass, _fname, _lname, setMsg, setVisibile,setShowLoad) {
+  }
+  return name;
+}
+export function SignUps(
+  _email,
+  _pass,
+  _fname,
+  _lname,
+  setMsg,
+  setVisibile,
+  setShowLoad
+) {
   setVisibile(false);
   if (_fname.length > 0) {
     if (_lname.length > 0) {
@@ -36,7 +66,9 @@ export function SignUps(_email, _pass, _fname, _lname, setMsg, setVisibile,setSh
                               subscription: false,
                             })
                             .then((s) => {
-                              Alert.alert("پاسوردێ خو ژبیر نەکە",_pass,[{text:'باشە'}]);
+                              Alert.alert("پاسوردێ خو ژبیر نەکە", _pass, [
+                                { text: "باشە" },
+                              ]);
                             })
                             .finally((e) => {
                               firebase.database().ref("users").off();
@@ -57,10 +89,9 @@ export function SignUps(_email, _pass, _fname, _lname, setMsg, setVisibile,setSh
                   setVisibile(true);
                 }
               });
-          }else{
-            setMsg('دڤێت پاسورد ژ 6 پیتا کێمتر نەبیت')
+          } else {
+            setMsg("دڤێت پاسورد ژ 6 پیتا کێمتر نەبیت");
             setVisibile(true);
-          
           }
         } else {
           setMsg("پاسوردی بدانە");
@@ -80,7 +111,7 @@ export function SignUps(_email, _pass, _fname, _lname, setMsg, setVisibile,setSh
   }
 }
 
-export function SignIn(emails, passwords, setVisible, setMsg,setShowLoad) {
+export function SignIn(emails, passwords, setVisible, setMsg, setShowLoad) {
   setVisible(false);
   if (emails.length > 0) {
     if (passwords.length > 0) {
