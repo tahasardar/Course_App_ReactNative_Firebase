@@ -1,7 +1,8 @@
 import { firebase } from "../Firebase";
 import { validateEmail } from "./Validation";
 import { Alert } from "react-native";
-import * as Speech from 'expo-speech';
+import * as Speech from "expo-speech";
+import { Audio } from "expo-av";
 export function solveData(item) {
   const datas = Object.keys(item).map((key, index) => ({
     id: key,
@@ -9,7 +10,7 @@ export function solveData(item) {
   }));
   return datas;
 }
-export function handSelect(id, text,CTX) {
+export function handSelect(id, text, CTX) {
   if (CTX.id === id) {
     CTX.setIds("");
   } else {
@@ -24,6 +25,40 @@ export function handSelect(id, text,CTX) {
       });
   }
 }
+export const playSoundCorrect = async () => {
+  const soundObject = new Audio.Sound();
+  try {
+    await soundObject.loadAsync(require("../assets/sound/correct.mp3"));
+    await soundObject.playAsync();
+  } catch (error) {
+    console.log(error);
+  }
+};
+export const playSoundWrong = async () => {
+  const soundObject = new Audio.Sound();
+  try {
+    await soundObject.loadAsync(require("../assets/sound/wrong.mp3"));
+    await soundObject.playAsync();
+  } catch (error) {
+    console.log(error);
+  }
+};
+export const playFinalSound = async () => {
+  const soundObject = new Audio.Sound();
+  try {
+    await soundObject.loadAsync(require("../assets/sound/congract.mp3"));
+    await soundObject.playAsync();
+  } catch (error) {
+    console.log(error);
+  }
+};
+
+export function removeSymbolsAndDots(text) {
+  // Replace symbols and dots with an empty string
+  const cleanedText = text.replace(/[.\s!?]/g, "");
+
+  return cleanedText.toLowerCase();
+}
 export function Check(
   answer,
   choosing,
@@ -32,24 +67,26 @@ export function Check(
   setProgress,
   setTakenNumber,
   setIsTaken,
-  isTaken
+  isTaken,
+  takenNumber
 ) {
   let answers = answer;
   for (i = 0; i < choosing[randomNum].answer.length; i++) {
     if (CTX.id == answers[i].id) {
       if (answers[i].iscorrect == true) {
+        playSoundCorrect();
         setProgress((c) => c + 1 / choosing.length);
         CTX.setIds("");
+        setTakenNumber((c) => [...c, choosing[randomNum].id]);
+        setIsTaken(!isTaken);
         Alert.alert("well Done", "correct", [
           {
             text: "ok",
-            onPress: () => {
-              setTakenNumber((c) => [...c, choosing[randomNum].id]);
-              setIsTaken(!isTaken);
-            },
+            onPress: () => {},
           },
         ]);
       } else {
+        playSoundWrong();
         alert("xalata");
         setIsTaken(!isTaken);
         CTX.setIds("");
@@ -68,11 +105,17 @@ export function randomChoose(
 ) {
   const i = Math.trunc(Math.random() * choosing.length);
   if (takenNumber.length === choosing.length) {
+    playFinalSound();
     Alert.alert("finshed", "", [{ text: "ok", onPress: () => goback }]);
   } else {
     if (!takenNumber.includes(choosing[i].id)) {
-      setRandomNum(i);
-      setAnswer(shuffleArray(solveData(choosing[i].answer)));
+      if (!takenNumber.includes(choosing[i].id + "t")) {
+        setRandomNum(i);
+        setAnswer(shuffleArray(solveData(choosing[i].answer)));
+      } else {
+        setIsTaken(!isTaken);
+        return;
+      }
     } else {
       setIsTaken(!isTaken);
       return;

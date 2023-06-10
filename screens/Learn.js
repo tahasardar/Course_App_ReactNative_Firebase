@@ -7,6 +7,8 @@ import {
   Dimensions,
   Alert,
   BackHandler,
+  TextInput,
+  Keyboard,
 } from "react-native";
 import React, { useContext, useEffect, useState } from "react";
 import { Ionicons } from "@expo/vector-icons";
@@ -18,7 +20,10 @@ import { StatusBar } from "expo-status-bar";
 import {
   Check,
   handSelect,
+  playSoundCorrect,
+  playSoundWrong,
   randomChoose,
+  removeSymbolsAndDots,
   solveData,
 } from "../functions/Function";
 import Constants from "expo-constants";
@@ -38,7 +43,7 @@ export default function Learn() {
   const [isTaken, setIsTaken] = useState(false);
   const [progress, setProgress] = useState(0);
   const [answer, setAnswer] = useState();
-
+  const [translation, setTranslation] = useState("");
   nav.addListener("blur", () => {
     CTX.setIds("");
     Speech.stop();
@@ -78,6 +83,26 @@ export default function Learn() {
     return () => backHandler.remove();
   }, [nav.addListener, progress]);
 
+  function submit(e) {
+    if (e) {
+      for (i = 0; i < choosing[randomNum].answer.length; i++) {
+        if (answer[i].iscorrect) {
+          if (answer[i].an.toLowerCase() === removeSymbolsAndDots(e)) {
+            alert("correct");
+            playSoundCorrect();
+            setTakenNumber((e) => [...e, choosing[randomNum].id + "t"]);
+            setIsTaken(!isTaken);
+            setTranslation("");
+          } else {
+            playSoundWrong();
+            alert("wrong");
+            setIsTaken(!isTaken);
+            setTranslation("");
+          }
+        }
+      }
+    }
+  }
   return (
     <View
       style={{ marginTop: Constants.statusBarHeight * 1.2 }}
@@ -89,10 +114,23 @@ export default function Learn() {
         {/* replace screen */}
         <TitleandQuestion
           question={choosing[randomNum].question}
-          title={choosing[randomNum].title}
+          title={"وەرگێران"}
         />
       </View>
-      <View>
+      <TextInput
+        blurOnSubmit
+        returnKeyType="next"
+        onSubmitEditing={() => Keyboard.dismiss()}
+        multiline
+        value={translation}
+        onChangeText={(e) => setTranslation(e)}
+        disableFullscreenUI
+        style={[Fonts.rabar]}
+        className="border border-gray-300 mx-4
+      h-52 text-start p-4 bg-gray-100 text-lg rounded-lg"
+        placeholder="ب ئینگلیزی بنڤیسە"
+      />
+      {/* <View>
         <FlatList
           ListFooterComponentStyle={{ marginBottom: 10 }}
           data={answer}
@@ -105,19 +143,21 @@ export default function Learn() {
             />
           )}
         />
-      </View>
+      </View> */}
       <ButtonCheck
-        Check={() =>
-          Check(
-            answer,
-            choosing,
-            randomNum,
-            CTX,
-            setProgress,
-            setTakenNumber,
-            setIsTaken,
-            isTaken
-          )
+        Check={
+          () => submit(translation.trim())
+          // Check(
+          //   answer,
+          //   choosing,
+          //   randomNum,
+          //   CTX,
+          //   setProgress,
+          //   setTakenNumber,
+          //   setIsTaken,
+          //   isTaken,
+          //   takenNumber
+          // )
         }
       />
     </View>
