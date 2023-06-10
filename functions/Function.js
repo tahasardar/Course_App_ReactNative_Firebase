@@ -8,19 +8,27 @@ export function solveData(item) {
   }));
   return datas;
 }
-export function fixlevelName(n){
-  let name='';
-  switch(n.toLowerCase()){
-    case 'level1':
-      name='ئاستێ سەرەتایی'
+export const shuffleArray = (array) => {
+  const newArray = [...array];
+  for (let i = newArray.length - 1; i > 0; i--) {
+    const randomIndex = Math.floor(Math.random() * (i + 1));
+    [newArray[i], newArray[randomIndex]] = [newArray[randomIndex], newArray[i]];
+  }
+  // alert(JSON.stringify(newArray));
+  return newArray;
+};
+export function fixlevelName(n) {
+  let name = "";
+  switch (n.toLowerCase()) {
+    case "level1":
+      name = "ئاستێ سەرەتایی";
       break;
-    case 'level2':
-      name='ئاستێ ناڤنجیێ'
+    case "level2":
+      name = "ئاستێ ناڤنجیێ";
       break;
-    case 'level3':
-      name='ئاستێ هەرەباش'
+    case "level3":
+      name = "ئاستێ هەرەباش";
       break;
-
   }
   return name;
 }

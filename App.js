@@ -14,6 +14,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import Root from "./screens/Root";
 import Learn from "./screens/Learn";
 import SelectContext from "./context/SelectContext";
+import MeasureViewSize from "./screens/MeasureViewSize";
 export default function App() {
   const Stack = createNativeStackNavigator();
   const [isDarkTheme, setIsDarkTheme] = useState(false);
@@ -73,6 +74,7 @@ export default function App() {
             <Stack.Screen name="LogIn" component={LogIn} />
             <Stack.Screen name="SignUp" component={SignUp} />
             <Stack.Screen name="Learn" component={Learn} />
+            <Stack.Screen name="Size" component={MeasureViewSize} />
           </Stack.Navigator>
         </AppContext.Provider>
       </NavigationContainer>
