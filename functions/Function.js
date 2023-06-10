@@ -75,7 +75,7 @@ export function Check(
     if (CTX.id == answers[i].id) {
       if (answers[i].iscorrect == true) {
         playSoundCorrect();
-        setProgress((c) => c + 1 / choosing.length);
+        setProgress((c) => c + 1 / (choosing.length * 2));
         CTX.setIds("");
         setTakenNumber((c) => [...c, choosing[randomNum].id]);
         setIsTaken(!isTaken);
@@ -101,24 +101,28 @@ export function randomChoose(
   goback,
   setRandomNum,
   setAnswer,
-  isTaken
+  isTaken,
+  setisWriting,
+  setTakenNumber,
+  isWriting
 ) {
   const i = Math.trunc(Math.random() * choosing.length);
-  if (takenNumber.length === choosing.length) {
-    playFinalSound();
-    Alert.alert("finshed", "", [{ text: "ok", onPress: () => goback }]);
+  if (takenNumber.length === choosing.length && !isWriting) {
+    setisWriting(true);
+    setTakenNumber([]);
   } else {
-    if (!takenNumber.includes(choosing[i].id)) {
-      if (!takenNumber.includes(choosing[i].id + "t")) {
+    if (takenNumber.length === choosing.length) {
+      playFinalSound();
+      Alert.alert("finshed", "", [{ text: "ok", onPress: () => goback }]);
+    } else {
+      if (!takenNumber.includes(choosing[i].id)) {
         setRandomNum(i);
         setAnswer(shuffleArray(solveData(choosing[i].answer)));
       } else {
+        // console.warn("c");
         setIsTaken(!isTaken);
         return;
       }
-    } else {
-      setIsTaken(!isTaken);
-      return;
     }
   }
 }

@@ -44,6 +44,7 @@ export default function Learn() {
   const [progress, setProgress] = useState(0);
   const [answer, setAnswer] = useState();
   const [translation, setTranslation] = useState("");
+  const [isWriting, setisWriting] = useState(false);
   nav.addListener("blur", () => {
     CTX.setIds("");
     Speech.stop();
@@ -57,7 +58,10 @@ export default function Learn() {
       null,
       setRandomNum,
       setAnswer,
-      isTaken
+      isTaken,
+      setisWriting,
+      setTakenNumber,
+      isWriting
     );
   }, [isTaken]);
 
@@ -90,7 +94,8 @@ export default function Learn() {
           if (answer[i].an.toLowerCase() === removeSymbolsAndDots(e)) {
             alert("correct");
             playSoundCorrect();
-            setTakenNumber((e) => [...e, choosing[randomNum].id + "t"]);
+            setProgress((c) => c + 1 / (choosing.length * 2));
+            setTakenNumber((c) => [...c, choosing[randomNum].id]);
             setIsTaken(!isTaken);
             setTranslation("");
           } else {
@@ -116,48 +121,53 @@ export default function Learn() {
           question={choosing[randomNum].question}
           title={"وەرگێران"}
         />
+        {isWriting && (
+          <TextInput
+            blurOnSubmit
+            returnKeyType="next"
+            onSubmitEditing={() => Keyboard.dismiss()}
+            multiline
+            value={translation}
+            onChangeText={(e) => setTranslation(e)}
+            disableFullscreenUI
+            style={[Fonts.rabar]}
+            className="border border-gray-300 mx-4
+          h-max text-start p-4 mt-4 bg-gray-100 text-lg rounded-lg"
+            placeholder="ب ئینگلیزی بنڤیسە"
+          />
+        )}
       </View>
-      <TextInput
-        blurOnSubmit
-        returnKeyType="next"
-        onSubmitEditing={() => Keyboard.dismiss()}
-        multiline
-        value={translation}
-        onChangeText={(e) => setTranslation(e)}
-        disableFullscreenUI
-        style={[Fonts.rabar]}
-        className="border border-gray-300 mx-4
-      h-52 text-start p-4 bg-gray-100 text-lg rounded-lg"
-        placeholder="ب ئینگلیزی بنڤیسە"
-      />
-      {/* <View>
-        <FlatList
-          ListFooterComponentStyle={{ marginBottom: 10 }}
-          data={answer}
-          numColumns={2}
-          scrollEnabled={false}
-          renderItem={({ item }) => (
-            <MultiChooseItem
-              action={() => handSelect(item.id, item.an, CTX)}
-              item={item}
-            />
-          )}
-        />
-      </View> */}
+      {!isWriting && (
+        <View>
+          <FlatList
+            ListFooterComponentStyle={{ marginBottom: 10 }}
+            data={answer}
+            numColumns={2}
+            scrollEnabled={false}
+            renderItem={({ item }) => (
+              <MultiChooseItem
+                action={() => handSelect(item.id, item.an, CTX)}
+                item={item}
+              />
+            )}
+          />
+        </View>
+      )}
       <ButtonCheck
-        Check={
-          () => submit(translation.trim())
-          // Check(
-          //   answer,
-          //   choosing,
-          //   randomNum,
-          //   CTX,
-          //   setProgress,
-          //   setTakenNumber,
-          //   setIsTaken,
-          //   isTaken,
-          //   takenNumber
-          // )
+        Check={() =>
+          isWriting
+            ? submit(translation.trim())
+            : Check(
+                answer,
+                choosing,
+                randomNum,
+                CTX,
+                setProgress,
+                setTakenNumber,
+                setIsTaken,
+                isTaken,
+                takenNumber
+              )
         }
       />
     </View>

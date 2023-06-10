@@ -7,7 +7,7 @@ export default function Progress({progress,data}) {
     <View className="mx-6">
       <ProgressBar
         color={
-          progress > (data.length / 2) / data.length ? "green" : "indigo"
+          progress > (data.length / 2) / (data.length*2) ? "green" : "indigo"
         }
         style={{ height: 14 }}
         className="rounded-lg  drop-shadow-2xl bg-gray-200 shadow-lg"
