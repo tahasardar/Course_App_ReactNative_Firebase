@@ -1,12 +1,83 @@
 import { firebase } from "../Firebase";
 import { validateEmail } from "./Validation";
 import { Alert } from "react-native";
+import * as Speech from 'expo-speech';
 export function solveData(item) {
   const datas = Object.keys(item).map((key, index) => ({
     id: key,
     ...item[key],
   }));
   return datas;
+}
+export function handSelect(id, text,CTX) {
+  if (CTX.id === id) {
+    CTX.setIds("");
+  } else {
+    CTX.setIds(id);
+    Speech.getAvailableVoicesAsync().then;
+    Speech.isSpeakingAsync()
+      .then((e) => {
+        Speech.speak(text);
+      })
+      .catch((e) => {
+        Speech.stop();
+      });
+  }
+}
+export function Check(
+  answer,
+  choosing,
+  randomNum,
+  CTX,
+  setProgress,
+  setTakenNumber,
+  setIsTaken,
+  isTaken
+) {
+  let answers = answer;
+  for (i = 0; i < choosing[randomNum].answer.length; i++) {
+    if (CTX.id == answers[i].id) {
+      if (answers[i].iscorrect == true) {
+        setProgress((c) => c + 1 / choosing.length);
+        CTX.setIds("");
+        Alert.alert("well Done", "correct", [
+          {
+            text: "ok",
+            onPress: () => {
+              setTakenNumber((c) => [...c, choosing[randomNum].id]);
+              setIsTaken(!isTaken);
+            },
+          },
+        ]);
+      } else {
+        alert("xalata");
+        setIsTaken(!isTaken);
+        CTX.setIds("");
+      }
+    }
+  }
+}
+export function randomChoose(
+  choosing,
+  takenNumber,
+  setIsTaken,
+  goback,
+  setRandomNum,
+  setAnswer,
+  isTaken
+) {
+  const i = Math.trunc(Math.random() * choosing.length);
+  if (takenNumber.length === choosing.length) {
+    Alert.alert("finshed", "", [{ text: "ok", onPress: () => goback }]);
+  } else {
+    if (!takenNumber.includes(choosing[i].id)) {
+      setRandomNum(i);
+      setAnswer(shuffleArray(solveData(choosing[i].answer)));
+    } else {
+      setIsTaken(!isTaken);
+      return;
+    }
+  }
 }
 export const shuffleArray = (array) => {
   const newArray = [...array];
