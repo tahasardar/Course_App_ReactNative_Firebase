@@ -6,6 +6,7 @@ import {
   TouchableOpacity,
   ScrollView,
   FlatList,
+  Platform,
 } from "react-native";
 import React, { useContext, useEffect, useLayoutEffect, useState } from "react";
 import { useNavigation, useTheme } from "@react-navigation/native";
@@ -80,7 +81,7 @@ export default function Dashboard() {
   return (
     <>
       <StatusBar style="auto" animated hideTransitionAnimation="slide" />
-      <SafeAreaView className="flex-1">
+      <SafeAreaView className={`flex-1 ${Platform.OS == "android" && "mt-10"}`}>
         <View className="flex-row items-center justify-between mx-4">
           <TouchableOpacity
             onPress={signOut}
@@ -112,7 +113,10 @@ export default function Dashboard() {
           data={level1}
           key={(item, index) => index.toString()}
           renderItem={({ item }) => (
-            <MainListItem lessonAction={()=>nav.navigate('Learn')} label={fixlevelName(item.id)} secondData={item} />
+            <MainListItem
+              label={fixlevelName(item.id)}
+              secondData={item}
+            />
           )}
         />
       </SafeAreaView>

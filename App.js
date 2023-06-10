@@ -36,6 +36,7 @@ export default function App() {
     }
     async function GetStuff() {
       await AsyncStorage.getItem("islogin").then((e) => {
+        
         setRootname(e);
       });
       await AsyncStorage.getItem("theme").then((e) => {

@@ -4,10 +4,11 @@ import Fonts from "../styles/Fonts";
 import Title from "./Title";
 import { MaterialIcons, AntDesign } from "@expo/vector-icons";
 import { solveData } from "../functions/Function";
-import { useTheme } from "@react-navigation/native";
+import { useNavigation, useTheme } from "@react-navigation/native";
 import { firebase } from "../Firebase";
-export default function MainListItem({ label, secondData,lessonAction }) {
+export default function MainListItem({ label, secondData, lessonAction }) {
   const { colors } = useTheme();
+  const nav = useNavigation();
   const [data, setData] = useState([]);
   useEffect(() => {
     firebase
@@ -17,6 +18,9 @@ export default function MainListItem({ label, secondData,lessonAction }) {
       .once("value")
       .then((e) => {
         setData(e.val());
+      })
+      .finally((e) => {
+        firebase.database().ref("Courses/English").off();
       });
   }, []);
 
@@ -51,7 +55,7 @@ export default function MainListItem({ label, secondData,lessonAction }) {
                 </View>
                 <View>
                   <Text
-                    className="leading-7 text-right"
+                    className="leading-7 mx-4 text-right"
                     style={[Fonts.rabar, { color: colors.text }]}
                   >
                     {item.desc}
@@ -65,7 +69,13 @@ export default function MainListItem({ label, secondData,lessonAction }) {
                 horizontal
                 renderItem={({ item }) => (
                   <TouchableOpacity
-                    onPress={lessonAction}
+                    onPress={() =>
+                      nav.navigate("Learn", {
+                        lessons: item,
+                        mainData : data,
+
+                      })
+                    }
                     className={`mx-4 ${`bg-indigo-600`} w-[100px] rounded-full shadow-md h-[100px] items-center justify-center`}
                   >
                     <AntDesign name="staro" size={40} color={"white"} />
