@@ -1,7 +1,6 @@
 import { View, Text, TouchableOpacity, Dimensions, Image } from "react-native";
 import React, { useContext } from "react";
 import { Scontext } from "../context/SelectContext";
-import { Ionicons } from "@expo/vector-icons";
 import Fonts from "../styles/Fonts";
 import { useTheme } from "@react-navigation/native";
 export default function MultiChooseItem({ action, item }) {
@@ -18,7 +17,9 @@ export default function MultiChooseItem({ action, item }) {
         onPress={action}
         className={`border-indigo-100  
               my-4 mx-auto border-[2px] 
-              rounded-md items-center justify-center`}
+              rounded-md items-center justify-center
+              ${CTX.id === item.id?'border-green-600':''}
+              `}
       >
         <Image
           resizeMode="contain"
@@ -27,11 +28,7 @@ export default function MultiChooseItem({ action, item }) {
             uri: item.img,
           }}
         />
-        {CTX.id === item.id && (
-          <View className="absolute bottom-2 right-3">
-            <Ionicons color={"green"} name="checkmark-done-sharp" size={25} />
-          </View>
-        )}
+       
 
         <View className="absolute bottom-1 left-3">
           <Text

@@ -3,6 +3,8 @@ import { validateEmail } from "./Validation";
 import { Alert } from "react-native";
 import * as Speech from "expo-speech";
 import { Audio } from "expo-av";
+
+const LearnTypes = ["MchooseWithImg", "MchooseWithOutImg", "Typing"];
 export function solveData(item) {
   const datas = Object.keys(item).map((key, index) => ({
     id: key,
@@ -54,75 +56,118 @@ export const playFinalSound = async () => {
 };
 
 export function removeSymbolsAndDots(text) {
-  // Replace symbols and dots with an empty string
-  const cleanedText = text.replace(/[.\s!?]/g, "");
-
-  return cleanedText.toLowerCase();
+  return (cleanedText = text.replace(/[.\s!?]/g, "").toLowerCase());
 }
+
 export function Check(
   answer,
   choosing,
   randomNum,
   CTX,
-  setProgress,
   setTakenNumber,
-  setIsTaken,
-  isTaken,
-  takenNumber
+  setisCheck,
+  setIscorrect
 ) {
-  let answers = answer;
   for (i = 0; i < choosing[randomNum].answer.length; i++) {
-    if (CTX.id == answers[i].id) {
-      if (answers[i].iscorrect == true) {
+    if (CTX.id == answer[i].id) {
+      setisCheck(true);
+      if (answer[i].iscorrect == true) {
+        setIscorrect(true);
         playSoundCorrect();
-        setProgress((c) => c + 1 / (choosing.length * 2));
-        CTX.setIds("");
         setTakenNumber((c) => [...c, choosing[randomNum].id]);
-        setIsTaken(!isTaken);
-        Alert.alert("well Done", "correct", [
-          {
-            text: "ok",
-            onPress: () => {},
-          },
-        ]);
       } else {
         playSoundWrong();
-        alert("xalata");
-        setIsTaken(!isTaken);
-        CTX.setIds("");
+        setIscorrect(false);
       }
     }
+  }
+}
+
+export function SubmitWriting(
+  e,
+  choosing,
+  randomNum,
+  answer,
+  setTakenNumber,
+  setisCheck,
+  setIscorrect
+) {
+  if (e) {
+    for (i = 0; i < choosing[randomNum].answer.length; i++) {
+      if (answer[i].iscorrect) {
+        if (answer[i].an.toLowerCase() === removeSymbolsAndDots(e)) {
+          setisCheck(true);
+          playSoundCorrect();
+          setIscorrect(true);
+          setTakenNumber((c) => [...c, choosing[randomNum].id]);
+        } else {
+          playSoundWrong();
+          setIscorrect(false);
+        }
+      }
+    }
+  }
+}
+export function OnShowModal(
+  setIsTaken,
+  isTaken,
+  isGet,
+  CTX,
+  setTranslation,
+  setisCheck,
+  setLearnType,
+  iscorrect,
+  setProgress,
+  choosing,
+  takenNumber
+) {
+  setIsTaken(!isTaken);
+
+  const rand_index = Math.trunc(Math.random() * LearnTypes.length);
+  if (isGet) {
+    CTX.setIds("");
+    setTranslation("");
+    setisCheck(false);
+    if (takenNumber.length !== choosing.length) {
+      setLearnType(LearnTypes[rand_index]);
+    }
+    if (iscorrect) {
+      setProgress((c) => c + 1 / choosing.length);
+    }
+  } else {
+    setIsTaken(!isTaken);
+    return;
   }
 }
 export function randomChoose(
   choosing,
   takenNumber,
   setIsTaken,
-  goback,
+  nav,
   setRandomNum,
   setAnswer,
   isTaken,
-  setisWriting,
-  setTakenNumber,
-  isWriting
+  setIsGet,
+  setCorrectAnswer
 ) {
-  const i = Math.trunc(Math.random() * choosing.length);
-  if (takenNumber.length === choosing.length && !isWriting) {
-    setisWriting(true);
-    setTakenNumber([]);
+  if (takenNumber.length === choosing.length) {
+    playFinalSound();
+    setTimeout(() => {
+      nav.replace("Size");
+    }, 500);
   } else {
-    if (takenNumber.length === choosing.length) {
-      playFinalSound();
-      Alert.alert("finshed", "", [{ text: "ok", onPress: () => goback }]);
-    } else {
-      if (!takenNumber.includes(choosing[i].id)) {
-        setRandomNum(i);
-        setAnswer(shuffleArray(solveData(choosing[i].answer)));
-      } else {
-        // console.warn("c");
-        setIsTaken(!isTaken);
-        return;
+    const i = Math.trunc(Math.random() * choosing.length);
+    if (!takenNumber.includes(choosing[i].id)) {
+      setRandomNum(i);
+      setAnswer(shuffleArray(solveData(choosing[i].answer)));
+      setIsGet(true);
+      for (j = 0; j < choosing[i].answer.length; j++) {
+        if (choosing[i].answer[j].iscorrect) {
+          setCorrectAnswer(choosing[i].answer[j].an);
+        }
       }
+    } else {
+      setIsTaken(!isTaken);
     }
   }
 }
@@ -132,7 +177,6 @@ export const shuffleArray = (array) => {
     const randomIndex = Math.floor(Math.random() * (i + 1));
     [newArray[i], newArray[randomIndex]] = [newArray[randomIndex], newArray[i]];
   }
-  // alert(JSON.stringify(newArray));
   return newArray;
 };
 export function fixlevelName(n) {
