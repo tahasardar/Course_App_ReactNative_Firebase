@@ -9,6 +9,7 @@ import {
   BackHandler,
   TextInput,
   Keyboard,
+  KeyboardAvoidingView,
 } from "react-native";
 import React, { useContext, useEffect, useState } from "react";
 import { Scontext } from "../context/SelectContext";
@@ -32,7 +33,9 @@ import ButtonCheck from "../components/ButtonCheck";
 import LinearMultiChoose from "../components/LinearMultiChoose";
 import ResultModal from "../components/ResultModal";
 import { useLayoutEffect } from "react";
+import { Platform } from "react-native";
 export default function Learn() {
+  const keyboardBehavior = Platform.OS === "ios" ? "padding" : "height";
   const route = useRoute();
   const nav = useNavigation();
   const CTX = useContext(Scontext);
@@ -92,7 +95,8 @@ export default function Learn() {
   }, [nav.addListener, progress]);
 
   return (
-    <View
+    <KeyboardAvoidingView
+      behavior={keyboardBehavior}
       style={{ marginTop: Constants.statusBarHeight * 1.2 }}
       className="flex-1 justify-between "
     >
@@ -103,7 +107,9 @@ export default function Learn() {
         <TitleandQuestion
           answer={correctAnswer}
           question={choosing[randomNum].question}
-          title={"وەرگێران"}
+          title={
+            LearnType === "Typing" ? "وەرگێران" : choosing[randomNum].title
+          }
         />
         {LearnType === "Typing" && (
           <TextInput
@@ -157,6 +163,8 @@ export default function Learn() {
         </View>
       )}
       <ButtonCheck
+        trans={translation}
+        isCheck={isCheck}
         Check={() =>
           LearnType === "Typing"
             ? SubmitWriting(
@@ -194,11 +202,11 @@ export default function Learn() {
             iscorrect,
             setProgress,
             choosing,
-            takenNumber,
+            takenNumber
           )
         }
         isCorrect={iscorrect}
       />
-    </View>
+    </KeyboardAvoidingView>
   );
 }

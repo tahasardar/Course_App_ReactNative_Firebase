@@ -23,8 +23,8 @@ export default function TitleandQuestion({ title, question, answer }) {
           overlayColor="transparent"
           containerStyle={{
             borderRadius: 100,
-            borderWidth: 1,
-            borderColor: "gray",
+            alignItems: "center",
+            justifyContent: "center",
           }}
           popover={
             <Text className="capitalize" style={[Fonts.rabar]}>
@@ -32,16 +32,18 @@ export default function TitleandQuestion({ title, question, answer }) {
             </Text>
           }
         >
-          <Text
-            className="text-base capitalize z-auto text-right"
-            style={[Fonts.rabar, { color: colors.text }]}
-          >
-            {question}
-          </Text>
+          <View className={`border-b-2   border-spacing-2 border-indigo-500`}>
+            <Text
+              className="text-base  capitalize z-auto text-right"
+              style={[Fonts.rabar, { color: colors.text }]}
+            >
+              {question}
+            </Text>
+          </View>
         </Tooltip>
         <MaterialCommunityIcons
           color={colors.placeholderColor}
-          name="label"
+          name={"translate"}
           size={20}
         />
       </View>

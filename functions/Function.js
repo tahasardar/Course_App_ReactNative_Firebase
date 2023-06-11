@@ -3,7 +3,6 @@ import { validateEmail } from "./Validation";
 import { Alert } from "react-native";
 import * as Speech from "expo-speech";
 import { Audio } from "expo-av";
-
 const LearnTypes = ["MchooseWithImg", "MchooseWithOutImg", "Typing"];
 export function solveData(item) {
   const datas = Object.keys(item).map((key, index) => ({
@@ -15,7 +14,11 @@ export function solveData(item) {
 export function handSelect(id, text, CTX) {
   if (CTX.id === id) {
     CTX.setIds("");
+    Speech.stop();
   } else {
+    if (CTX.id !== "") {
+      Speech.stop();
+    }
     CTX.setIds(id);
     Speech.getAvailableVoicesAsync().then;
     Speech.isSpeakingAsync()
@@ -70,13 +73,14 @@ export function Check(
 ) {
   for (i = 0; i < choosing[randomNum].answer.length; i++) {
     if (CTX.id == answer[i].id) {
-      setisCheck(true);
-      if (answer[i].iscorrect == true) {
+      if (answer[i].iscorrect) {
+        setisCheck(true);
         setIscorrect(true);
         playSoundCorrect();
         setTakenNumber((c) => [...c, choosing[randomNum].id]);
       } else {
         playSoundWrong();
+        setisCheck(true);
         setIscorrect(false);
       }
     }
@@ -92,18 +96,17 @@ export function SubmitWriting(
   setisCheck,
   setIscorrect
 ) {
-  if (e) {
-    for (i = 0; i < choosing[randomNum].answer.length; i++) {
-      if (answer[i].iscorrect) {
-        if (answer[i].an.toLowerCase() === removeSymbolsAndDots(e)) {
-          setisCheck(true);
-          playSoundCorrect();
-          setIscorrect(true);
-          setTakenNumber((c) => [...c, choosing[randomNum].id]);
-        } else {
-          playSoundWrong();
-          setIscorrect(false);
-        }
+  for (i = 0; i < choosing[randomNum].answer.length; i++) {
+    if (answer[i].iscorrect) {
+      if (answer[i].an.toLowerCase() === removeSymbolsAndDots(e)) {
+        playSoundCorrect();
+        setIscorrect(true);
+        setisCheck(true);
+        setTakenNumber((c) => [...c, choosing[randomNum].id]);
+      } else {
+        playSoundWrong();
+        setisCheck(true);
+        setIscorrect(false);
       }
     }
   }
@@ -122,7 +125,6 @@ export function OnShowModal(
   takenNumber
 ) {
   setIsTaken(!isTaken);
-
   const rand_index = Math.trunc(Math.random() * LearnTypes.length);
   if (isGet) {
     CTX.setIds("");
@@ -151,23 +153,24 @@ export function randomChoose(
   setCorrectAnswer
 ) {
   if (takenNumber.length === choosing.length) {
-    playFinalSound();
     setTimeout(() => {
+      playFinalSound();
       nav.replace("Size");
-    }, 500);
+    }, 550);
   } else {
     const i = Math.trunc(Math.random() * choosing.length);
     if (!takenNumber.includes(choosing[i].id)) {
       setRandomNum(i);
       setAnswer(shuffleArray(solveData(choosing[i].answer)));
-      setIsGet(true);
       for (j = 0; j < choosing[i].answer.length; j++) {
         if (choosing[i].answer[j].iscorrect) {
           setCorrectAnswer(choosing[i].answer[j].an);
         }
       }
+      setIsGet(true);
     } else {
       setIsTaken(!isTaken);
+      return;
     }
   }
 }
