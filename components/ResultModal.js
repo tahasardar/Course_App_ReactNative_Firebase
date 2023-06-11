@@ -22,25 +22,26 @@ export default function ResultModal({
       backdropOpacity={0.3}
       deviceHeight={height}
       deviceWidth={1}
+      animationOut={"bounceOutDown"}
       style={{ flex: 1, flexDirection: "column", justifyContent: "flex-end" }}
-      animationIn={"slideInUp"}
+      animationIn={"bounceInUp"}
       isVisible={visible}
       children={
         <View
-          className={`${
-            isCorrect ? "bg-green-600" : "bg-red-500"
-          }  justify-center rounded-tl-xl rounded-tr-xl`}
+          className={`bg-white border border-gray-200 justify-center rounded-tl-xl rounded-tr-xl`}
         >
           <Text
             style={[Fonts.rabar]}
-            className="p-4 text-right text-white text-lg"
+            className={`p-4 text-right ${
+              isCorrect ? "text-green-600" : "text-red-600"
+            } text-lg`}
           >
             {isCorrect ? "دەست خوش" : "خەلەتە"}
           </Text>
           {!isCorrect && (
             <Text
               style={[Fonts.rabar]}
-              className="px-4 capitalize text-right text-white text-lg"
+              className="px-4 capitalize text-right text-red-600 text-lg"
             >
               {correctAnswer} : بەرسڤ
             </Text>

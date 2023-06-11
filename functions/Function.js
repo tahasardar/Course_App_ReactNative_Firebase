@@ -16,9 +16,7 @@ export function handSelect(id, text, CTX) {
     CTX.setIds("");
     Speech.stop();
   } else {
-    if (CTX.id !== "") {
-      Speech.stop();
-    }
+    Speech.stop();
     CTX.setIds(id);
     Speech.getAvailableVoicesAsync().then;
     Speech.isSpeakingAsync()
