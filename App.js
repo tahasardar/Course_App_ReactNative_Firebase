@@ -46,7 +46,7 @@ export default function App() {
         if (e === "yes") {
           setIsDarkTheme(false);
         } else {
-          setIsDarkTheme(true);
+          setIsDarkTheme(false);
         }
       });
     }
