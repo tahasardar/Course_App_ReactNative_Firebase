@@ -1,89 +1,217 @@
-import { View, Text, TouchableOpacity, FlatList } from "react-native";
-import React, { useEffect, useState } from "react";
+import { View, Text, FlatList, TouchableOpacity } from "react-native";
+import React, { useContext, useEffect, useState } from "react";
 import Fonts from "../styles/Fonts";
 import Title from "./Title";
-import { MaterialIcons, AntDesign } from "@expo/vector-icons";
-import { solveData } from "../functions/Function";
+import { MaterialIcons, AntDesign, FontAwesome } from "@expo/vector-icons";
+import {
+  ChangeColor,
+  CheckValue,
+  fixlevelName,
+  getProgress,
+  setChoose,
+  solveData,
+} from "../functions/Function";
 import { useNavigation, useTheme } from "@react-navigation/native";
 import { firebase } from "../Firebase";
-export default function MainListItem({ label, secondData, lessonAction }) {
+import CircularProgress from "react-native-circular-progress-indicator";
+import { AppContext } from "../context/AppContext";
+import { ProgressBar } from "react-native-paper";
+export default function MainListItem({ secondData }) {
   const { colors } = useTheme();
   const nav = useNavigation();
   const [data, setData] = useState([]);
+  const [userData, setUserData] = useState([]);
+  const { isSetProgress } = useContext(AppContext);
+  const [words, setWords] = useState([]);
+
   useEffect(() => {
-    firebase
-      .database()
-      .ref("Courses/English")
-      .child(secondData.id)
-      .once("value")
-      .then((e) => {
-        setData(e.val());
-      })
-      .finally((e) => {
-        firebase.database().ref("Courses/English").off();
-      });
+    function getDataInsideLevels() {
+      firebase
+        .database()
+        .ref("Courses/English/levels")
+        .child(secondData.id)
+        .once("value")
+        .then((e) => {
+          if (e.exists()) {
+            setData(solveData(e.val()));
+          }
+        })
+        .finally((e) => {
+          firebase.database().ref("Courses").off();
+        });
+    }
+    function getUserDataForLevels() {
+      firebase
+        .database()
+        .ref("users")
+        .child(firebase.auth().currentUser.uid)
+        .child("progress")
+        .child(secondData.id)
+        .once("value")
+        .then((e) => {
+          if (e.exists()) {
+            setUserData(e.val());
+          }
+        })
+        .catch((e) => {
+          alert(e);
+        })
+        .finally((e) => {
+          firebase.database().ref("user").off();
+        });
+    }
+
+    getDataInsideLevels();
+    getUserDataForLevels();
+  }, [isSetProgress]);
+  useEffect(() => {
+    function gettingWords() {
+      firebase
+        .database()
+        .ref("Courses/English/words")
+        .once("value")
+        .then((e) => {
+          if (e.exists()) {
+            setWords(solveData(e.val()));
+          }
+        })
+        .catch((e) => {
+          alert(e);
+        })
+        .finally((e) => {
+          firebase.database().ref("words").off();
+        });
+    }
+    gettingWords();
   }, []);
 
   return (
     <View
       style={{ backgroundColor: colors.card }}
-      className=" py-4 mx-1 mt-2  rounded-md"
+      className="py-4 mx-1 mt-1  rounded-md"
     >
-      <Title text={label} />
+      <View className="mt-4">
+        <Title text={fixlevelName(secondData.id)} />
+      </View>
+
       <FlatList
-        data={solveData(data)}
+        data={data}
         key={(item, index) => index.toString()}
-        renderItem={({ item }) => (
-          <>
+        renderItem={({ item, index }) => (
+          <View>
             <View
               style={{ backgroundColor: colors.bottom }}
-              className="shadow-2xl rounded-md m-4"
+              className="shadow-2xl rounded-2xl mx-4 mt-4"
             >
               <View className="flex-row justify-between p-4 space-x-2">
-                <View className="space-y-3  items-center">
+                <View className="space-y-3 justify-center rounded-lg bg-indigo-600 px-2 items-center">
                   <Text
-                    className="text-lg"
-                    style={[Fonts.rabar, { color: colors.text }]}
+                    className="text-lg text-white mt-0.5"
+                    style={[Fonts.rabar]}
                   >
                     {item.id}
                   </Text>
+                </View>
+                <TouchableOpacity>
                   <MaterialIcons
                     name="chrome-reader-mode"
                     size={25}
                     color={colors.placeholderColor}
                   />
-                </View>
-                <View>
-                  <Text
-                    className="leading-7 mx-4 text-right"
-                    style={[Fonts.rabar, { color: colors.text }]}
-                  >
-                    {item.desc}
-                  </Text>
-                </View>
+                </TouchableOpacity>
               </View>
-            </View>
-            {item.lessons && (
-              <FlatList
-                data={solveData(item.lessons)}
-                horizontal
-                renderItem={({ item }) => (
-                  <TouchableOpacity
-                    onPress={() =>
-                      nav.navigate("Learn", {
-                        lessons: item,
-                        mainData : data,
-
-                      })
-                    }
-                    className={`mx-4 ${`bg-indigo-600`} w-[100px] rounded-full shadow-md h-[100px] items-center justify-center`}
-                  >
-                    <AntDesign name="staro" size={40} color={"white"} />
-                  </TouchableOpacity>
-                )}
+              <ProgressBar
+                className="rounded-3xl m-2 drop-shadow-2xl bg-gray-200 shadow-lg"
+                progress={
+                  1 /
+                  (solveData(item.word).length /
+                    getProgress(item.word, item.id, userData))
+                }
+                color="green"
+                style={{ height: 12 }}
               />
+            </View>
+
+            {item.word && (
+              <View>
+                <View className="p-4 flex-row justify-center items-center space-x-2 ">
+                  <View
+                    style={{
+                      borderColor: colors.placeholderColor,
+                    }}
+                    className="border w-1/3"
+                  />
+                  <Text style={[Fonts.rabar, { color: colors.text }]}>
+                    پەیڤ
+                  </Text>
+                  <View
+                    style={{
+                      borderColor: colors.placeholderColor,
+                    }}
+                    className="border w-1/3"
+                  />
+                </View>
+                <FlatList
+                  data={solveData(item.word)}
+                  horizontal
+                  showsHorizontalScrollIndicator={false}
+                  renderItem={(items) => (
+                    <View className="items-center mx-4 space-y-3">
+                      <TouchableOpacity
+                        onPress={() =>
+                          nav.navigate("Learn", {
+                            word: items.item,
+                            mainData: data,
+                            index: item.id,
+                            level: secondData.id,
+                            words: words,
+                          })
+                        }
+                        className="relative justify-center items-center"
+                      >
+                        <CircularProgress
+                          value={CheckValue(item.id, items.item.id, userData)}
+                          radius={50}
+                          activeStrokeColor={
+                            ChangeColor(item.id, items.item.id, userData) ===
+                            "gold"
+                              ? "green"
+                              : "gold"
+                          }
+                          duration={1000}
+                          progressValueColor={"#ecf0f1"}
+                          maxValue={5}
+                          showProgressValue={false}
+                          circleBackgroundColor={ChangeColor(
+                            item.id,
+                            items.item.id,
+                            userData
+                          )}
+                        />
+                        <View className="absolute inset-0 flex items-center justify-center">
+                          {ChangeColor(item.id, items.item.id, userData) ===
+                          "gold" ? (
+                            <FontAwesome
+                              name="check"
+                              size={60}
+                              color={"white"}
+                            />
+                          ) : (
+                            <AntDesign name="staro" size={50} color={"white"} />
+                          )}
+                        </View>
+                      </TouchableOpacity>
+                      <View>
+                        <Text style={[Fonts.rabar, { color: colors.text }]}>
+                          {CheckValue(item.id, items.item.id, userData)}/5
+                        </Text>
+                      </View>
+                    </View>
+                  )}
+                />
+              </View>
             )}
-          </>
+          </View>
         )}
       />
     </View>

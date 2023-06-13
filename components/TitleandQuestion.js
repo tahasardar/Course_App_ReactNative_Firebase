@@ -4,6 +4,7 @@ import Fonts from "../styles/Fonts";
 import { useTheme } from "@react-navigation/native";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { Tooltip } from "react-native-elements";
+import { Speak } from "../functions/Function";
 export default function TitleandQuestion({ title, question, answer }) {
   const [toolTipVisible, setToolTipVisible] = useState(false);
   const { colors } = useTheme();
@@ -18,6 +19,7 @@ export default function TitleandQuestion({ title, question, answer }) {
       </Text>
       <View className="flex-row justify-end items-center space-x-4">
         <Tooltip
+          onOpen={() => Speak(question)}
           theme={th}
           backgroundColor="#ddd"
           overlayColor="transparent"
@@ -34,7 +36,7 @@ export default function TitleandQuestion({ title, question, answer }) {
         >
           <View className={`border-b-2   border-spacing-2 border-indigo-500`}>
             <Text
-              className="text-base  capitalize z-auto text-right"
+              className="text-[18px]  capitalize z-auto text-right"
               style={[Fonts.rabar, { color: colors.text }]}
             >
               {question}
@@ -44,7 +46,7 @@ export default function TitleandQuestion({ title, question, answer }) {
         <MaterialCommunityIcons
           color={colors.placeholderColor}
           name={"translate"}
-          size={20}
+          size={22}
         />
       </View>
     </View>

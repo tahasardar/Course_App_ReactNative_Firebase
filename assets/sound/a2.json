@@ -1,0 +1,114 @@
+{
+  "desc": "د ڤی ئاستی دا دێ تشین گەلکێن سادە فیربی ژوان ژی پەیڤ و رستە و رێزمانیێ",
+  "lessons": {
+    "les1": {
+      "choosing": [
+        null,
+        {
+          "answer": [
+            {
+              "an": "apple",
+              "img": "https://pngfre.com/wp-content/uploads/apple-98-964x1024.png",
+              "iscorrect": true
+            },
+            {
+              "an": "Banana",
+              "img": "https://static.vecteezy.com/system/resources/previews/001/208/666/original/banana-png.png",
+              "iscorrect": false
+            },
+            {
+              "an": "Coconut",
+              "img": "https://freepngimg.com/thumb/categories/944.png",
+              "iscorrect": false
+            },
+            {
+              "an": "Melon",
+              "img": "https://www.pngall.com/wp-content/uploads/11/Melon-PNG-Clipart.png",
+              "iscorrect": false
+            }
+          ],
+          "question": "سێڤ",
+          "title": "یا دروست ب هەلبژێرە"
+        },
+        {
+          "answer": [
+            {
+              "an": "one",
+              "img": "https://pngimg.com/uploads/number1/number1_PNG14907.png",
+              "iscorrect": false
+            },
+            {
+              "an": "two",
+              "img": "https://freepngimg.com/thumb/numbers/129496-2-number-free-transparent-image-hd.png",
+              "iscorrect": true
+            },
+            {
+              "an": "Three",
+              "img": "https://cdn3.iconfinder.com/data/icons/letters-and-numbers-1/32/number_3_blue-512.png",
+              "iscorrect": false
+            },
+            {
+              "an": "Four",
+              "img": "https://cdn-icons-png.flaticon.com/512/5293/5293809.png",
+              "iscorrect": false
+            }
+          ],
+          "question": "ژمارە 2",
+          "title": "یا دروست ب هەلبژێرە"
+        },
+        {
+          "answer": [
+            {
+              "an": "apple",
+              "img": "https://pngfre.com/wp-content/uploads/apple-98-964x1024.png",
+              "iscorrect": false
+            },
+            {
+              "an": "Banana",
+              "img": "https://static.vecteezy.com/system/resources/previews/001/208/666/original/banana-png.png",
+              "iscorrect": true
+            },
+            {
+              "an": "Coconut",
+              "img": "https://freepngimg.com/thumb/categories/944.png",
+              "iscorrect": false
+            },
+            {
+              "an": "Melon",
+              "img": "https://www.pngall.com/wp-content/uploads/11/Melon-PNG-Clipart.png",
+              "iscorrect": false
+            }
+          ],
+          "question": "موز",
+          "title": "یا دروست ب هەلبژێرە"
+        },
+        {
+          "answer": [
+            {
+              "an": "car",
+              "img": "https://static.vecteezy.com/system/resources/thumbnails/001/193/929/small/vintage-car.png",
+              "iscorrect": true
+            },
+            {
+              "an": "train",
+              "img": "https://www.freeiconspng.com/thumbs/toy-train-png/toy-train-png-23.png",
+              "iscorrect": false
+            },
+            {
+              "an": "ship",
+              "img": "https://i.pinimg.com/originals/f0/58/95/f058951a0929ae98f1473c934460c718.png",
+              "iscorrect": false
+            },
+            {
+              "an": "aireplane",
+              "img": "https://cdn-icons-png.flaticon.com/512/5566/5566691.png",
+              "iscorrect": false
+            }
+          ],
+          "question": "ترومبێل",
+          "title": "یا دروست ب هەلبژێرە"
+        }
+      ]
+    }
+  }
+}

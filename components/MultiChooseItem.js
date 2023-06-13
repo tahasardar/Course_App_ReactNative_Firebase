@@ -3,7 +3,7 @@ import React, { useContext } from "react";
 import { Scontext } from "../context/SelectContext";
 import Fonts from "../styles/Fonts";
 import { useTheme } from "@react-navigation/native";
-export default function MultiChooseItem({ action, item }) {
+export default function MultiChooseItem({ action, item,questionType }) {
   const { width, height } = Dimensions.get("screen");
   const CTX = useContext(Scontext);
   const { colors } = useTheme();
@@ -17,8 +17,8 @@ export default function MultiChooseItem({ action, item }) {
         onPress={action}
         className={`border-indigo-100  
               my-4 mx-auto border-[2px] 
-              rounded-md items-center justify-center
-              ${CTX.id === item.id?'border-green-600':''}
+              rounded-2xl items-center justify-center
+              ${CTX.id === item.id ? "border-green-600" : ""}
               `}
       >
         <Image
@@ -28,14 +28,13 @@ export default function MultiChooseItem({ action, item }) {
             uri: item.img,
           }}
         />
-       
 
         <View className="absolute bottom-1 left-3">
           <Text
             className="text-[16px] capitalize"
             style={[Fonts.rabar, { color: colors.text }]}
           >
-            {item.an}
+           {questionType === "en" ? item.ku : item.en}
           </Text>
         </View>
       </TouchableOpacity>

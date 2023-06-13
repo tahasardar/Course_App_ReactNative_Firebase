@@ -1,5 +1,5 @@
 import { View, SafeAreaView, Image, KeyboardAvoidingView, Platform } from "react-native";
-import React, { useState } from "react";
+import React, { useContext, useState } from "react";
 import { StatusBar } from "expo-status-bar";
 import Input from "../components/Input";
 import Button from "../components/Button";
@@ -7,6 +7,7 @@ import { SignUps } from "../functions/Function";
 import { Feather, MaterialCommunityIcons } from "@expo/vector-icons";
 import SnackBars from "../components/SnackBars";
 import { useTheme } from "@react-navigation/native";
+import { AppContext } from "../context/AppContext";
 export default function SignUp() {
   const [isFocus, setIsFocus] = useState(false);
   const [fname, setFname] = useState("");
@@ -17,6 +18,7 @@ export default function SignUp() {
   const [showLoad, setShowLoad] = useState(false);
   const [msg, setMsg] = useState("");
   const { colors } = useTheme();
+
   function changeVisible() {
     setIsFocus(!isFocus);
   }

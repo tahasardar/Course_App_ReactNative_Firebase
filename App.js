@@ -19,10 +19,13 @@ export default function App() {
   const Stack = createNativeStackNavigator();
   const [isDarkTheme, setIsDarkTheme] = useState(false);
   const [rootname, setRootname] = useState("Home");
+  const [isSetProgress, setIsSetProgress] = useState(false);
   const appContext = useMemo(() => {
     return {
       isDarkTheme,
       setIsDarkTheme,
+      isSetProgress,
+      setIsSetProgress,
     };
   });
 
@@ -37,7 +40,6 @@ export default function App() {
     }
     async function GetStuff() {
       await AsyncStorage.getItem("islogin").then((e) => {
-        
         setRootname(e);
       });
       await AsyncStorage.getItem("theme").then((e) => {

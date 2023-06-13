@@ -3,7 +3,7 @@ import React from "react";
 import { useTheme } from "@react-navigation/native";
 import Fonts from "../styles/Fonts";
 
-export default function LinearMultiChoose({ action, CTX, item }) {
+export default function LinearMultiChoose({ action, CTX, item, questionType }) {
   const { colors } = useTheme();
   return (
     <TouchableOpacity
@@ -19,7 +19,7 @@ export default function LinearMultiChoose({ action, CTX, item }) {
    
     `}
       >
-        {item.an}
+        {questionType === "en" ? item.ku : item.en}
       </Text>
     </TouchableOpacity>
   );
