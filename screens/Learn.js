@@ -14,6 +14,7 @@ import { useNavigation, useRoute, useTheme } from "@react-navigation/native";
 import { StatusBar } from "expo-status-bar";
 import {
   Check,
+  getLimitedChoose,
   handSelect,
   OnShowModal,
   randomChoose,
@@ -164,9 +165,7 @@ export default function Learn() {
       setTranslation,
       setisCheck,
       setIsGet,
-      slideOut,
-      choosing,
-      takenNumber
+      slideOut
     );
   const _Check = () =>
     Check(
@@ -189,25 +188,22 @@ export default function Learn() {
       choosing,
       takenNumber,
       setIsTaken,
-      nav,
       setRandomNum,
       isTaken,
       setIsGet,
       setCorrectAnswer,
       answer,
       setLearnType,
-      slideIn
+      slideIn,
+      nav
     );
-
-    setChoose(
-      route.params.words,
-      choosing,
-      randomNum,
-      choosing[randomNum].question,
-      setAnswer
+    setAnswer(
+      getLimitedChoose(
+        setChoose(route.params.words, choosing[randomNum].levelID),
+        4,
+        choosing[randomNum].question
+      )
     );
-
-    // slideIn();
   }, [isTaken]);
   const slideAnim = useRef(new Animated.Value(0)).current;
 
