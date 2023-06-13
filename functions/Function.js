@@ -224,6 +224,20 @@ export function SubmitWriting(
                 setisCheck(true);
                 setTakenNumber((c) => [...c, choosing[randomNum].id]);
               }
+            } else {
+              if (
+                removedDotsAndSpaces(e) === removedDotsAndSpaces(correctAnswer)
+              ) {
+                playSoundCorrect();
+                setProgress((c) => c + 1 / choosing.length);
+                setIscorrect(true);
+                setisCheck(true);
+                setTakenNumber((c) => [...c, choosing[randomNum].id]);
+              } else {
+                playSoundWrong();
+                setisCheck(true);
+                setIscorrect(false);
+              }
             }
           }
         }
