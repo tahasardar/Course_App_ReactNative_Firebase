@@ -27,7 +27,6 @@ export default function Dashboard() {
   }
   useEffect(() => {
     function fetchEnglishLevels() {
-      
       firebase
         .database()
         .ref("Courses/English/levels")
@@ -35,7 +34,7 @@ export default function Dashboard() {
         .then((data) => {
           if (data.exists()) {
             const item = data.val();
-            if(item!==undefined){
+            if (item !== undefined) {
               setLevel1(solveData(item));
             }
           }

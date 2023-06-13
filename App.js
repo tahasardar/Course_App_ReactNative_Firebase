@@ -44,7 +44,7 @@ export default function App() {
       });
       await AsyncStorage.getItem("theme").then((e) => {
         if (e === "yes") {
-          setIsDarkTheme(false);
+          setIsDarkTheme(true);
         } else {
           setIsDarkTheme(false);
         }
