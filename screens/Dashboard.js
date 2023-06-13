@@ -34,7 +34,9 @@ export default function Dashboard() {
         .then((data) => {
           if (data.exists()) {
             const item = data.val();
-            setLevel1(solveData(item));
+            if(item!==undefined){
+              setLevel1(solveData(item));
+            }
           }
         })
         .catch((e) => {

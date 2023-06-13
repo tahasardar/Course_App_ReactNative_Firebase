@@ -51,7 +51,7 @@ export default function Learn() {
   const [isGet, setIsGet] = useState(false);
   const [iscorrect, setIscorrect] = useState(false);
   const [correctAnswer, setCorrectAnswer] = useState("");
-  const choosing = solveData(route.params.word.wordChoose);
+  const choosing =  solveData(route.params.word.wordChoose);
   const [LearnType, setLearnType] = useState("MchooseWithImg");
   const { isSetProgress, setIsSetProgress } = useContext(AppContext);
   const [answer, setAnswer] = useState([]);

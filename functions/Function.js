@@ -11,11 +11,13 @@ const LearnTypes = [
 ];
 const language = ["en", "ku"];
 export function solveData(item) {
-  const datas = Object.keys(item).map((key, index) => ({
-    id: key,
-    ...item[key],
-  }));
-  return datas;
+  if (item) {
+    const datas = Object.keys(item).map((key, index) => ({
+      id: key,
+      ...item[key],
+    }));
+    return datas;
+  }
 }
 export function getProgress(lessons, index, userData) {
   j = 0;

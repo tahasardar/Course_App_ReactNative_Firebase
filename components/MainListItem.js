@@ -123,9 +123,10 @@ export default function MainListItem({ secondData }) {
               <ProgressBar
                 className="rounded-3xl m-2 drop-shadow-2xl bg-gray-200 shadow-lg"
                 progress={
+                  item.word &&
                   1 /
-                  (solveData(item.word).length /
-                    getProgress(item.word, item.id, userData))
+                    (solveData(item.word).length /
+                      getProgress(item.word, item.id, userData))
                 }
                 color="green"
                 style={{ height: 12 }}
