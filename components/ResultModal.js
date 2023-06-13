@@ -24,7 +24,7 @@ export default function ResultModal({
       backdropOpacity={0.3}
       deviceHeight={height}
       deviceWidth={1}
-      animationOut={"bounceOutDown"}
+      animationOut={"fadeOut"}
       style={{ flex: 1, flexDirection: "column", justifyContent: "flex-end" }}
       animationIn={"bounceInUp"}
       isVisible={visible}

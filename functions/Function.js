@@ -254,20 +254,26 @@ export function OnShowModal(
   CTX,
   setTranslation,
   setisCheck,
-  setIsGet
+  setIsGet,
+  SlideOut,
+  choose,
+  takenNumber
 ) {
-  setIsGet(false);
-  setIsTaken(!isTaken);
-  if (isGet) {
-    CTX.setIds("");
-    setTranslation("");
-    setisCheck(false);
-  } else {
-    setIsTaken(!isTaken);
-    return;
+  setisCheck(false);
+  CTX.setIds("");
+  setTranslation("");
+  if (takenNumber.length !== choose.length) {
+    SlideOut();
   }
+  setTimeout(() => {
+    setIsGet(false);
+    setIsTaken(!isTaken);
+    if (!isGet) {
+      setIsTaken(!isTaken);
+    }
+  }, 500);
 }
-export function setChoose(words, choosing, randomNum, question) {
+export function setChoose(words, choosing, randomNum, question, setAnswer) {
   const NewArray = [];
   for (i = 0; i < words.length; i++) {
     if (
@@ -277,24 +283,25 @@ export function setChoose(words, choosing, randomNum, question) {
       NewArray.push(words[i]);
     }
   }
-  return shuffleArray(getLimitedChoose(NewArray, 4, question));
+  setAnswer(shuffleArray(getLimitedChoose(NewArray, 4, question)));
 }
+
 export function getLimitedChoose(array, count, question) {
   const shuffled = array.sort(() => 0.5 - Math.random());
-  const includesElement = shuffled.some(
+  const result = shuffled
+    .filter(
+      (element) =>
+        removedDotsAndSpaces(element.en) === removedDotsAndSpaces(question) ||
+        removedDotsAndSpaces(element.ku) === removedDotsAndSpaces(question)
+    )
+    .slice(0, 2);
+  const isIn = shuffled.some(
     (element) =>
       removedDotsAndSpaces(element.en) === removedDotsAndSpaces(question) ||
       removedDotsAndSpaces(element.ku) === removedDotsAndSpaces(question)
   );
-  if (!includesElement) {
-    const elementToAdd = array.find(
-      (element) =>
-        removedDotsAndSpaces(element.en) === removedDotsAndSpaces(question) ||
-        removedDotsAndSpaces(element.ku) === removedDotsAndSpaces(question)
-    );
-    if (elementToAdd) {
-      shuffled.push(elementToAdd);
-    }
+  if(!isIn){
+    shuffled.push(result);
   }
 
   return shuffled.slice(0, count);
@@ -310,7 +317,8 @@ export function randomChoose(
   setIsGet,
   setCorrectAnswer,
   answer,
-  setLearnType
+  setLearnType,
+  slideIn
 ) {
   if (takenNumber.length === choosing.length) {
     playFinalSound();
@@ -320,7 +328,7 @@ export function randomChoose(
     const index = Math.trunc(Math.random() * LearnTypes.length);
     if (!takenNumber.includes(choosing[i].id)) {
       if (choosing[i].questionType === "en") {
-        if (answer.length > 0) {
+        if (answer.length !== 0) {
           if (LearnTypes[index] === "MchooseWithImg") {
             setIsTaken(!isTaken);
             return;
@@ -331,11 +339,13 @@ export function randomChoose(
                 removedDotsAndSpaces(choosing[i].question)
               ) {
                 setCorrectAnswer(answer[j].en);
+                alert(answer[j].en);
               }
             }
             setLearnType(LearnTypes[index]);
             setRandomNum(i);
             setIsGet(true);
+            slideIn();
           } else {
             for (let j = 0; j < answer.length; j++) {
               if (
@@ -343,18 +353,20 @@ export function randomChoose(
                 removedDotsAndSpaces(choosing[i].question)
               ) {
                 setCorrectAnswer(answer[j].ku);
+                alert(answer[j].ku);
               }
             }
             setLearnType(LearnTypes[index]);
             setRandomNum(i);
             setIsGet(true);
+            slideIn();
           }
         } else {
           setIsTaken(!isTaken);
           return;
         }
       } else {
-        if (answer.length > 0) {
+        if (answer.length !== 0) {
           if (LearnTypes[index] === "Listening") {
             setIsTaken(!isTaken);
             return;
@@ -365,11 +377,13 @@ export function randomChoose(
                 removedDotsAndSpaces(choosing[i].question)
               ) {
                 setCorrectAnswer(answer[j].en);
+                alert(answer[j].en);
               }
             }
             setLearnType(LearnTypes[index]);
             setRandomNum(i);
             setIsGet(true);
+            slideIn();
           }
         } else {
           setIsTaken(!isTaken);

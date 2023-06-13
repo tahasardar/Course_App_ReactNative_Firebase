@@ -18,10 +18,10 @@ export default function Main() {
   useEffect(() => {
     firebase.auth().onAuthStateChanged((user) => {
       if (user) {
-        AsyncStorage.setItem("islogin", "Dash");
+        AsyncStorage.setItem("islogin", "Size");
         nav.reset({
           index: 0,
-          routes: [{ name: "Dash" }],
+          routes: [{ name: "Size" }],
         });
       } else {
         AsyncStorage.setItem("islogin", "Home");
