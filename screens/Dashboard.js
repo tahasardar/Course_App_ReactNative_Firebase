@@ -22,13 +22,14 @@ export default function Dashboard() {
   const [level1, setLevel1] = useState([]);
   const { isDarkTheme, setIsDarkTheme } = useContext(AppContext);
   function setTheme() {
-    if (isDarkTheme) {
-      setIsDarkTheme(false);
-      AsyncStorage.setItem("theme", "no");
-    } else {
-      setIsDarkTheme(true);
-      AsyncStorage.setItem("theme", "yes");
-    }
+    nav.navigate('Size')
+    // if (isDarkTheme) {
+    //   setIsDarkTheme(false);
+    //   AsyncStorage.setItem("theme", "no");
+    // } else {
+    //   setIsDarkTheme(true);
+    //   AsyncStorage.setItem("theme", "yes");
+    // }
   }
 
   useEffect(() => {

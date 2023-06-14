@@ -132,29 +132,34 @@ export function Check(
   setProgress,
   setTakenNumber
 ) {
-  const isIdIn = answer.some((e) => e.id === CTX.id);
-  const en = answer.some((e) => e.en === choosing[randomNum].question);
-  const ku = answer.some((e) => e.ku === choosing[randomNum].question);
-  console.log(isIdIn);
-  if (isIdIn) {
-    if (choosing[randomNum].questionType === "en" && en) {
-      setisCheck(true);
-      setIscorrect(true);
-      setTakenNumber((c) => [...c, choosing[randomNum].id]);
-      setProgress((c) => c + 1 / choosing.length);
-      playSoundCorrect();
-    } else {
-      if (ku) {
-        playSoundCorrect();
-        setTakenNumber((c) => [...c, choosing[randomNum].id]);
-        setProgress((c) => c + 1 / choosing.length);
-        setisCheck(true);
-        setIscorrect(true);
+  for (i = 0; i < answer.length; i++) {
+    if (CTX.id === answer[i].id) {
+      if (choosing[randomNum].questionType === "en") {
+        if (answer[i].en === choosing[randomNum].question) {
+          setisCheck(true);
+          setIscorrect(true);
+          setTakenNumber((c) => [...c, choosing[randomNum].id]);
+          setProgress((c) => c + 1 / choosing.length);
+          playSoundCorrect();
+        } else {
+          playSoundWrong();
+          setisCheck(true);
+          setIscorrect(false);
+        }
       } else {
-        playSoundWrong();
-        setisCheck(true);
-        setIscorrect(false);
+        if (answer[i].ku === choosing[randomNum].question) {
+          playSoundCorrect();
+          setTakenNumber((c) => [...c, choosing[randomNum].id]);
+          setProgress((c) => c + 1 / choosing.length);
+          setisCheck(true);
+          setIscorrect(true);
+        } else {
+          playSoundWrong();
+          setisCheck(true);
+          setIscorrect(false);
+        }
       }
+      break;
     }
   }
 }
