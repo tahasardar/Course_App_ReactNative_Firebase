@@ -20,12 +20,15 @@ export default function App() {
   const [isDarkTheme, setIsDarkTheme] = useState(false);
   const [rootname, setRootname] = useState("Home");
   const [isSetProgress, setIsSetProgress] = useState(false);
+  const [answer, setAnswer] = useState([])
   const appContext = useMemo(() => {
     return {
       isDarkTheme,
       setIsDarkTheme,
       isSetProgress,
       setIsSetProgress,
+      answer,
+      setAnswer
     };
   });
 

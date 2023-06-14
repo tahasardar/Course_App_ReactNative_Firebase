@@ -4,7 +4,7 @@ import { Scontext } from "../context/SelectContext";
 import Fonts from "../styles/Fonts";
 import { useTheme } from "@react-navigation/native";
 export default function MultiChooseItem({ action, item,questionType }) {
-  const { width, height } = Dimensions.get("screen");
+  const { width } = Dimensions.get("screen");
   const CTX = useContext(Scontext);
   const { colors } = useTheme();
   return (

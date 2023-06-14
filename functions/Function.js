@@ -127,10 +127,10 @@ export function Check(
   choosing,
   randomNum,
   CTX,
-  setTakenNumber,
   setisCheck,
   setIscorrect,
-  setProgress
+  setProgress,
+  takenNumber
 ) {
   for (i = 0; i < answer.length; i++) {
     if (CTX.id == answer[i].id) {
@@ -141,7 +141,7 @@ export function Check(
       ) {
         setisCheck(true);
         setIscorrect(true);
-        setTakenNumber((c) => [...c, choosing[randomNum].id]);
+        takenNumber.push(choosing[randomNum].id);
         setProgress((c) => c + 1 / choosing.length);
         playSoundCorrect();
       } else {
@@ -150,7 +150,7 @@ export function Check(
           removedDotsAndSpaces(choosing[randomNum].question)
         ) {
           playSoundCorrect();
-          setTakenNumber((c) => [...c, choosing[randomNum].id]);
+          takenNumber.push(choosing[randomNum].id);
           setProgress((c) => c + 1 / choosing.length);
           setisCheck(true);
           setIscorrect(true);
@@ -168,13 +168,13 @@ export function SubmitWriting(
   e,
   choosing,
   randomNum,
-  setTakenNumber,
   setisCheck,
   setIscorrect,
   correctAnswer,
   setProgress,
   LearningType,
-  answer
+  answer,
+  takenNumber
 ) {
   if (e) {
     if (LearningType === "Listening") {
@@ -183,10 +183,10 @@ export function SubmitWriting(
         removedDotsAndSpaces(choosing[randomNum].question)
       ) {
         playSoundCorrect();
+        takenNumber.push(choosing[randomNum].id);
         setProgress((c) => c + 1 / choosing.length);
         setIscorrect(true);
         setisCheck(true);
-        setTakenNumber((c) => [...c, choosing[randomNum].id]);
         return;
       } else {
         playSoundWrong();
@@ -195,21 +195,7 @@ export function SubmitWriting(
         return;
       }
     } else {
-      if (removedDotsAndSpaces(choosing[randomNum].questionType) === "en") {
-        if (removedDotsAndSpaces(e) === removedDotsAndSpaces(correctAnswer)) {
-          playSoundCorrect();
-          setTakenNumber((c) => [...c, choosing[randomNum].id]);
-          setProgress((c) => c + 1 / choosing.length);
-          setIscorrect(true);
-          setisCheck(true);
-          return;
-        } else {
-          playSoundWrong();
-          setisCheck(true);
-          setIscorrect(false);
-          return;
-        }
-      } else {
+      if (removedDotsAndSpaces(choosing[randomNum].questionType) === "ku") {
         for (let index = 0; index < answer.length; index++) {
           if (answer[index].alternative) {
             const alternative = solveData(answer[index].alternative);
@@ -221,9 +207,10 @@ export function SubmitWriting(
             ) {
               playSoundCorrect();
               setProgress((c) => c + 1 / choosing.length);
+              takenNumber.push(choosing[randomNum].id);
+
               setIscorrect(true);
               setisCheck(true);
-              setTakenNumber((c) => [...c, choosing[randomNum].id]);
               return;
             } else {
               playSoundWrong();
@@ -237,9 +224,9 @@ export function SubmitWriting(
             ) {
               playSoundCorrect();
               setProgress((c) => c + 1 / choosing.length);
+              takenNumber.push(choosing[randomNum].id);
               setIscorrect(true);
               setisCheck(true);
-              setTakenNumber((c) => [...c, choosing[randomNum].id]);
               return;
             } else {
               playSoundWrong();
@@ -249,89 +236,166 @@ export function SubmitWriting(
             }
           }
         }
+      } else {
+        if (removedDotsAndSpaces(e) === removedDotsAndSpaces(correctAnswer)) {
+          playSoundCorrect();
+          takenNumber.push(choosing[randomNum].id);
+          setProgress((c) => c + 1 / choosing.length);
+          setIscorrect(true);
+          setisCheck(true);
+        } else {
+          playSoundWrong();
+          setisCheck(true);
+          setIscorrect(false);
+        }
       }
     }
+  }
+}
+
+export function setChoose(array, levelID, question) {
+  let NewArray = [...array];
+  NewArray = NewArray.filter(
+    (e) => removedDotsAndSpaces(e.levelID) === removedDotsAndSpaces(levelID)
+  );
+  return getLimitedChoose(NewArray, question);
+}
+export function getLimitedChoose(array, question) {
+  let shuffled = array.sort(() => 0.5 - Math.random());
+  let trimmedQuestion = removedDotsAndSpaces(question);
+  let filteredArray = shuffled.filter(
+    (element) =>
+      removedDotsAndSpaces(element.en) === trimmedQuestion ||
+      removedDotsAndSpaces(element.ku) === trimmedQuestion
+  );
+  if (!shuffled.includes(filteredArray[0])) {
+    if (filteredArray.length > 0) {
+      shuffled.shift();
+      shuffled.splice(0, 0, filteredArray[0]);
+    } else {
+      filteredArray = shuffled.filter(
+        (element) =>
+          removedDotsAndSpaces(element.en) === trimmedQuestion ||
+          removedDotsAndSpaces(element.ku) === trimmedQuestion
+      );
+      shuffled.shift();
+      shuffled.splice(0, 0, filteredArray[0]);
+    }
+  } else {
+    alert("ya hay");
+  }
+  return shuffled.slice(0, 4);
+}
+export function setProgressIsFinshed(
+  takenNumber,
+  choosing,
+  level,
+  index,
+  wordId,
+  isSetProgress,
+  setIsSetProgress
+) {
+  if (takenNumber.length === choosing.length) {
+    firebase
+      .database()
+      .ref("users")
+      .child(firebase.auth().currentUser.uid)
+      .child("progress")
+      .child(level)
+      .child(index)
+      .child("word")
+      .child(wordId)
+      .once("value")
+      .then((e) => {
+        if (e.exists()) {
+          if (e.val().value !== 5) {
+            if (e.val().value + 1 == 5) {
+              firebase
+                .database()
+                .ref("users")
+                .child(firebase.auth().currentUser.uid)
+                .child("progress")
+                .child(level)
+                .child(index)
+                .child("word")
+                .child(wordId)
+                .update({
+                  isComplete: true,
+                  value: e.val().value + 1,
+                })
+                .then((e) => {
+                  setIsSetProgress(!isSetProgress);
+                })
+                .finally(() => {
+                  firebase.database().ref("user").off();
+                });
+            } else {
+              firebase
+                .database()
+                .ref("users")
+                .child(firebase.auth().currentUser.uid)
+                .child("progress")
+                .child(level)
+                .child(index)
+                .child("word")
+                .child(wordId)
+                .update({
+                  value: e.val().value + 1,
+                  isComplete: false,
+                })
+                .then((e) => {
+                  setIsSetProgress(!isSetProgress);
+                })
+                .finally(() => {
+                  firebase.database().ref("user").off();
+                });
+            }
+          }
+        } else {
+          firebase
+            .database()
+            .ref("users")
+            .child(firebase.auth().currentUser.uid)
+            .child("progress")
+            .child(level)
+            .child(index)
+            .child("word")
+            .child(wordId)
+            .update({
+              value: 1,
+            })
+            .then((e) => {
+              setIsSetProgress(!isSetProgress);
+            })
+            .finally(() => {
+              firebase.database().ref("user").off();
+            });
+        }
+      })
+      .finally(() => {
+        firebase.database().ref("user").off();
+      });
   }
 }
 export function OnShowModal(
   setIsTaken,
   isTaken,
-  isGet,
   CTX,
   setTranslation,
   setisCheck,
-  setIsGet,
-  SlideOut
+  takenNumber,
+  choosing,
+  nav
 ) {
-  SlideOut();
-  setIsGet(false);
-  setIsTaken(!isTaken);
-  if (!isGet) {
+  if (takenNumber.length === choosing.length) {
+    playFinalSound();
+    nav.goBack();
+    return;
+  } else {
     setIsTaken(!isTaken);
-  } else {
-    setisCheck(false);
-    CTX.setIds("");
     setTranslation("");
-  }
-}
-export function setChoose(words, levelID) {
-  const NewArray = [];
-  for (i = 0; i < words.length; i++) {
-    if (
-      removedDotsAndSpaces(words[i].levelID) === removedDotsAndSpaces(levelID)
-    ) {
-      NewArray.push(words[i]);
-    }
-  }
-  return shuffleArray(NewArray);
-}
-
-export function getLimitedChoose(array, count, question) {
-  const shuffled = array.sort(() => 0.5 - Math.random()); // Create a copy of the array to avoid modifying the original array
-  const trimmedQuestion = question.trim();
-  let filteredArray = shuffled.filter(
-    (element) =>
-      removedDotsAndSpaces(element.en.trim()) ===
-        removedDotsAndSpaces(trimmedQuestion) ||
-      removedDotsAndSpaces(element.ku.trim()) ===
-        removedDotsAndSpaces(trimmedQuestion)
-  );
-
-  if (!shuffled.includes(filteredArray[0])) {
-    if (filteredArray.length > 0) {
-      shuffled.shift();
-      shuffled.splice(0, 0, filteredArray[0]);
-      return shuffled.slice(0, count);
-    } else {
-      filteredArray = shuffled.filter(
-        (element) =>
-          removedDotsAndSpaces(element.en.trim()) ===
-            removedDotsAndSpaces(trimmedQuestion) ||
-          removedDotsAndSpaces(element.ku.trim()) ===
-            removedDotsAndSpaces(trimmedQuestion)
-      );
-      shuffled.shift();
-      shuffled.splice(0, 0, filteredArray[0]);
-      return shuffled.slice(0, count);
-    }
-  } else {
-    // alert(JSON.stringify(filteredArray[0]))
-    return shuffled.slice(0, count);
-  }
-}
-
-export function checkAnswer(answer, trimmedQuestion) {
-  const a = getLimitedChoose(answer, 4, trimmedQuestion).filter(
-    (element) =>
-      removedDotsAndSpaces(element.en.trim()) ===
-        removedDotsAndSpaces(trimmedQuestion) ||
-      removedDotsAndSpaces(element.ku.trim()) ===
-        removedDotsAndSpaces(trimmedQuestion)
-  );
-  if (a) {
-    return true;
-  } else {
-    return false;
+    CTX.setIds("");
+    setisCheck(false);
   }
 }
 export function randomChoose(
@@ -344,109 +408,50 @@ export function randomChoose(
   setCorrectAnswer,
   answer,
   setLearnType,
-  slideIn,
-  nav
+  setAnswer,
+  words
 ) {
-  const i = Math.trunc(Math.random() * choosing.length);
-  if (takenNumber.length === choosing.length) {
-    nav.goBack();
-    playFinalSound();
-  } else if (!takenNumber.includes(choosing[i].id)) {
-    if (answer.length > 0) {
-      const index = Math.trunc(Math.random() * LearnTypes.length);
-      if (
-        choosing[i].questionType === "en" &&
-        LearnTypes[index] === "MchooseWithImg"
-      ) {
-        setIsTaken(!isTaken);
-        return;
-      } else if (
-        choosing[i].questionType === "en" &&
-        LearnTypes[index] === "Listening"
-      ) {
-        let is = false;
-        for (let j = 0; j < answer.length; j++) {
-          if (
-            removedDotsAndSpaces(answer[j].en) ===
-            removedDotsAndSpaces(choosing[i].question)
-          ) {
-            setCorrectAnswer(answer[j].en);
-            is = true;
-            setIsGet(true);
-          }
-          if (!is && j + 1 === answer.length) {
-            setIsTaken(!isTaken);
-            setIsGet(false);
-            return;
-          }
-        }
-        if (is) {
-          setRandomNum(i);
-          setLearnType(LearnTypes[index]);
-          slideIn();
-        }
-      } else if (
-        choosing[i].questionType === "ku" &&
-        LearnTypes[index] === "Listening"
-      ) {
+  const i = Math.floor(Math.random() * choosing.length);
+  if (!takenNumber.includes(choosing[i].id)) {
+    const indexes = Math.trunc(Math.random() * LearnTypes.length);
+    setAnswer(
+      shuffleArray(setChoose(words, choosing[i].levelID, choosing[i].question))
+    );
+    if (answer.length <= 0) {
+      setIsTaken(!isTaken);
+      return;
+    }
+    alert(JSON.stringify(answer));
+    if (choosing[i].questionType === "en") {
+      const a = words.filter((e) => e.en === choosing[i].question);
+      if (a.length > 0) {
+        setCorrectAnswer(a[0].ku);
+        alert(a[0].ku);
+        setRandomNum(i);
+        setLearnType(LearnTypes[indexes]);
+        setIsGet(true);
+      }
+    } else {
+      if (LearnTypes[indexes] === "Listening") {
         setIsTaken(!isTaken);
         return;
       } else {
-        if (choosing[i].questionType === "en") {
-          let hass = false;
-          for (let j = 0; j < answer.length; j++) {
-            if (
-              removedDotsAndSpaces(answer[j].en) ===
-              removedDotsAndSpaces(choosing[i].question)
-            ) {
-              setCorrectAnswer(answer[j].ku);
-              hass = true;
-              setIsGet(true);
-            }
-            if (!hass && j + 1 === answer.length) {
-              setIsTaken(!isTaken);
-              setIsGet(false);
-              return;
-            }
-          }
-          if (hass) {
-            setRandomNum(i);
-            setLearnType(LearnTypes[index]);
-            slideIn();
-          }
-        } else {
-          let has = false;
-          for (let j = 0; j < answer.length; j++) {
-            if (
-              removedDotsAndSpaces(answer[j].ku) ===
-              removedDotsAndSpaces(choosing[i].question)
-            ) {
-              setCorrectAnswer(answer[j].en);
-              has = true;
-              setIsGet(true);
-            }
-            if (!has && j + 1 === answer.length) {
-              setIsTaken(!isTaken);
-              setIsGet(false);
-              return;
-            }
-          }
-          if (has) {
-            setRandomNum(i);
-            setLearnType(LearnTypes[index]);
-            slideIn();
-          }
+        const b = words.filter((e) => e.ku === choosing[i].question);
+        if (b.length > 0) {
+          setCorrectAnswer(b[0].en);
+          setRandomNum(i);
+          setLearnType(LearnTypes[indexes]);
+          setIsGet(true);
+          alert(b[0].en);
         }
       }
-    } else {
-      setIsTaken(!isTaken);
-      return;
     }
   } else {
     setIsTaken(!isTaken);
     return;
   }
 }
+
 export const shuffleArray = (array) => {
   const newArray = [...array];
   for (let i = newArray.length - 1; i > 0; i--) {
