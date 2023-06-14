@@ -21,7 +21,6 @@ export default function Dashboard() {
   const { colors } = useTheme();
   const [level1, setLevel1] = useState([]);
   const { isDarkTheme, setIsDarkTheme } = useContext(AppContext);
-  const { answer, setAnswer } = useContext(AppContext);
   function setTheme() {
     if (isDarkTheme) {
       setIsDarkTheme(false);
@@ -31,11 +30,8 @@ export default function Dashboard() {
       AsyncStorage.setItem("theme", "yes");
     }
   }
-  nav.addListener('focus',()=>{
-    setAnswer([]);
-  })
+
   useEffect(() => {
-   
     function fetchEnglishLevels() {
       firebase
         .database()

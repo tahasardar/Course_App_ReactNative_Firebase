@@ -5,7 +5,7 @@ import {
   TextInput,
   KeyboardAvoidingView,
 } from "react-native";
-import React, { useContext, useEffect, useState} from "react";
+import React, { useContext, useEffect, useState } from "react";
 import { FontAwesome } from "@expo/vector-icons";
 import { Scontext } from "../context/SelectContext";
 import Fonts from "../styles/Fonts";
@@ -16,6 +16,7 @@ import {
   handSelect,
   OnShowModal,
   randomChoose,
+  setProgressIsFinshed,
   solveData,
   Speak,
   SubmitWriting,
@@ -52,7 +53,7 @@ export default function Learn() {
   const [LearnType, setLearnType] = useState("");
   const { isSetProgress, setIsSetProgress } = useContext(AppContext);
   const [answer, setAnswer] = useState([]);
-  
+
   useEffect(() => {
     randomChoose(
       choosing,
@@ -66,6 +67,7 @@ export default function Learn() {
       setLearnType,
       setAnswer,
       route.params.words,
+      isGet
     );
   }, [isTaken]);
   const Submit = () =>
@@ -79,7 +81,7 @@ export default function Learn() {
       setProgress,
       LearnType,
       answer,
-      takenNumber
+      setTakenNumber
     );
   const ShowResult = () =>
     OnShowModal(
@@ -91,7 +93,12 @@ export default function Learn() {
       takenNumber,
       choosing,
       nav,
-      randomNum
+      route.params.level,
+      route.params.index,
+      route.params.word.id,
+      isSetProgress,
+      setIsSetProgress,
+      setIsGet
     );
   const _Check = () =>
     Check(
@@ -102,7 +109,7 @@ export default function Learn() {
       setisCheck,
       setIscorrect,
       setProgress,
-      takenNumber
+      setTakenNumber
     );
   nav.addListener("blur", () => {
     CTX.setIds("");
@@ -259,19 +266,19 @@ export default function Learn() {
           action={ShowResult}
           isCorrect={iscorrect}
         />
-        {/* <ReactNativeModal
-            isVisible={!isGet}
-            renderToHardwareTextureAndroid
-            removeClippedSubviews
-            backdropOpacity={0}
-            animationOut={"fadeOut"}
-            animationIn={"fadeIn"}
-            children={
-              <View>
-                <ActivityIndicator color="indigo" size={50} />
-              </View>
-            }
-          /> */}
+        <ReactNativeModal
+          isVisible={!isGet}
+          renderToHardwareTextureAndroid
+          removeClippedSubviews
+          backdropOpacity={0}
+          animationOut={"fadeOut"}
+          animationIn={"fadeIn"}
+          children={
+            <View>
+              <ActivityIndicator color="indigo" size={50} />
+            </View>
+          }
+        />
       </KeyboardAvoidingView>
     </>
   );
