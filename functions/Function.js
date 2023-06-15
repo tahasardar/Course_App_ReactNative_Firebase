@@ -264,7 +264,7 @@ export function setChoose(array, levelID, question) {
 }
 export function getLimitedChoose(array, question) {
   let shuffled = [...array];
-  let NewArray = [...array];
+  let NewArray = shuffleArray(array);
   let trimmedQuestion = removedDotsAndSpaces(question);
   shuffled = shuffled.filter(
     (element) =>
@@ -384,18 +384,22 @@ export function OnShowModal(
   id,
   isSetProgress,
   serIsprogress,
-  setIsGet
+  setIsGet,
+  animateContent2
 ) {
   if (takenNumber.length === choosing.length) {
     playFinalSound();
     nav.goBack();
     setProgressIsFinshed(level, index, id, isSetProgress, serIsprogress);
   } else {
-    setIsGet(false);
-    setIsTaken(!isTaken);
+    animateContent2();
+    setisCheck(false);
     setTranslation("");
     CTX.setIds("");
-    setisCheck(false);
+    setIsGet(false);
+    setTimeout(() => {
+      setIsTaken(!isTaken);
+    }, 500);
   }
 }
 export function randomChoose(
@@ -436,6 +440,7 @@ export function randomChoose(
         setRandomNum(i);
         setLearnType(LearnTypes[indexes]);
         setIsGet(true);
+        Speak(choosing[i].question);
       }
     } else {
       if (LearnTypes[indexes] === "Listening") {

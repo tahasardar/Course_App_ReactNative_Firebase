@@ -4,8 +4,9 @@ import {
   FlatList,
   TextInput,
   KeyboardAvoidingView,
+  Animated,
 } from "react-native";
-import React, { useContext, useEffect, useState } from "react";
+import React, { useContext, useRef, useEffect, useState } from "react";
 import { FontAwesome } from "@expo/vector-icons";
 import { Scontext } from "../context/SelectContext";
 import Fonts from "../styles/Fonts";
@@ -16,7 +17,6 @@ import {
   handSelect,
   OnShowModal,
   randomChoose,
-  setProgressIsFinshed,
   solveData,
   Speak,
   SubmitWriting,
@@ -69,6 +69,7 @@ export default function Learn() {
       route.params.words,
       isGet
     );
+    animateContent();
   }, [isTaken]);
   const Submit = () =>
     SubmitWriting(
@@ -98,7 +99,8 @@ export default function Learn() {
       route.params.word.id,
       isSetProgress,
       setIsSetProgress,
-      setIsGet
+      setIsGet,
+      animateContent2
     );
   const _Check = () =>
     Check(
@@ -116,170 +118,205 @@ export default function Learn() {
     Speech.stop();
   });
 
+  const slideAnimation = useRef(new Animated.Value(0)).current;
+  const animateContent = () => {
+    Animated.timing(slideAnimation, {
+      toValue: 1,
+      duration: 500,
+      useNativeDriver: true,
+    }).start();
+  };
+  const animateContent2 = () => {
+    Animated.timing(slideAnimation, {
+      toValue: 0,
+      duration: 500,
+      useNativeDriver: true,
+    }).start();
+  };
   return (
     <>
       <StatusBar style="auto" animated hideTransitionAnimation="slide" />
-      <KeyboardAvoidingView
-        behavior={keyboardBehavior}
-        style={{ marginTop: Constants.statusBarHeight * 1.2 }}
+      <Animated.View
+        style={[
+          {
+            transform: [
+              {
+                translateX: slideAnimation.interpolate({
+                  inputRange: [0, 1],
+                  outputRange: [500, 0], // Adjust the translation distance as needed
+                }),
+              },
+            ],
+          },
+        ]}
         className="flex-1 justify-between"
       >
-        <View>
-          <Progress progress={progress} data={choosing} />
-          {/* replace screen */}
+        <KeyboardAvoidingView
+          behavior={keyboardBehavior}
+          style={{ marginTop: Constants.statusBarHeight * 1.2 }}
+          className="flex-1 justify-between"
+        >
+          <View>
+            <Progress progress={progress} data={choosing} />
+            {/* replace screen */}
 
-          {LearnType !== "Listening" && (
-            <TitleandQuestion
-              answer={correctAnswer}
-              question={choosing[randomNum].question}
-              title={
-                LearnType === "Typing"
-                  ? "وەرگێرانا ڤێ پەیڤێ"
-                  : "یا دروست بهەلبژێرە"
-              }
-            />
-          )}
+            {LearnType !== "Listening" && (
+              <TitleandQuestion
+                answer={correctAnswer}
+                question={choosing[randomNum].question}
+                title={
+                  LearnType === "Typing"
+                    ? "وەرگێرانا ڤێ پەیڤێ"
+                    : "یا دروست بهەلبژێرە"
+                }
+              />
+            )}
 
-          {LearnType === "Listening" && (
-            <View>
-              <Text
-                className="text-lg text-right m-6"
-                style={[Fonts.rabar, { color: colors.text }]}
-              >
-                گوهداربە و بنڤیسە
-              </Text>
-              <View className="justify-center m-4 space-x-4 items-center flex-row">
-                <ThemedButton
-                  progressLoadingTime={false}
-                  height={100}
-                  width={100}
-                  progress={false}
-                  name={"rick"}
-                  type="messenger"
-                  onPress={() => Speak(choosing[randomNum].question)}
+            {LearnType === "Listening" && (
+              <View>
+                <Text
+                  className="text-lg text-right m-6"
+                  style={[Fonts.rabar, { color: colors.text }]}
                 >
-                  <FontAwesome name="volume-up" size={40} color={"white"} />
-                </ThemedButton>
-                <ThemedButton
-                  progressLoadingTime={false}
-                  height={80}
-                  width={80}
-                  progress={false}
-                  name={"rick"}
-                  type="messenger"
-                  onPress={() => {
-                    Speech.speak(choosing[randomNum].question, {
-                      rate: 0.1,
-                    });
-                  }}
-                >
-                  <FontAwesome name="volume-down" size={40} color={"white"} />
-                </ThemedButton>
+                  گوهداربە و بنڤیسە
+                </Text>
+                <View className="justify-center m-4 space-x-4 items-center flex-row">
+                  <ThemedButton
+                    progressLoadingTime={false}
+                    height={100}
+                    width={100}
+                    progress={false}
+                    name={"rick"}
+                    type="messenger"
+                    onPress={() => Speak(choosing[randomNum].question)}
+                  >
+                    <FontAwesome name="volume-up" size={40} color={"white"} />
+                  </ThemedButton>
+                  <ThemedButton
+                    progressLoadingTime={false}
+                    height={80}
+                    width={80}
+                    progress={false}
+                    name={"rick"}
+                    type="messenger"
+                    onPress={() => {
+                      Speech.speak(choosing[randomNum].question, {
+                        rate: 0.1,
+                      });
+                    }}
+                  >
+                    <FontAwesome name="volume-down" size={40} color={"white"} />
+                  </ThemedButton>
+                </View>
               </View>
-            </View>
-          )}
-          {(LearnType === "Typing" || LearnType === "Listening") && (
-            <TextInput
-              blurOnSubmit
-              returnKeyType="done"
-              onSubmitEditing={Submit}
-              multiline
-              textAlignVertical="top"
-              focusable={false}
-              value={translation}
-              ho
-              placeholderTextColor={colors.placeholderColor}
-              onChangeText={(e) => setTranslation(e)}
-              disableFullscreenUI
-              style={[
-                Fonts.rabar,
-                { color: colors.text, backgroundColor: colors.card },
-              ]}
-              className="border  border-gray-300 mx-4
-              h-min t text-start p-4 mt-4 bg-gray-100 text-lg rounded-lg"
-              placeholder={
-                choosing[randomNum].questionType === "en" &&
-                LearnType !== "Listening"
-                  ? "ب کوردی بنڤیسە"
-                  : "ب ئینگلیزی بنڤیسە"
-              }
-            />
-          )}
-        </View>
-        {LearnType === "MchooseWithOutImg" && (
-          <View>
-            <FlatList
-              data={answer}
-              numColumns={1}
-              scrollEnabled={false}
-              renderItem={({ item }) => (
-                <LinearMultiChoose
-                  CTX={CTX}
-                  questionType={choosing[randomNum].questionType}
-                  action={() =>
-                    handSelect(
-                      item.id,
-                      choosing[randomNum].questionType === "en" ? "" : item.en,
-                      CTX
-                    )
-                  }
-                  item={item}
-                />
-              )}
-            />
+            )}
+            {(LearnType === "Typing" || LearnType === "Listening") && (
+              <TextInput
+                blurOnSubmit
+                returnKeyType="done"
+                onSubmitEditing={Submit}
+                multiline
+                textAlignVertical="top"
+                focusable={false}
+                value={translation}
+                ho
+                placeholderTextColor={colors.placeholderColor}
+                onChangeText={(e) => setTranslation(e)}
+                disableFullscreenUI
+                style={[
+                  Fonts.rabar,
+                  { color: colors.text, backgroundColor: colors.card },
+                ]}
+                className="border  border-gray-300 mx-4
+              h-min t text-start p-4 mt-6 bg-gray-100 text-lg rounded-3xl "
+                placeholder={
+                  choosing[randomNum].questionType === "en" &&
+                  LearnType !== "Listening"
+                    ? "ب کوردی بنڤیسە"
+                    : "ب ئینگلیزی بنڤیسە"
+                }
+              />
+            )}
           </View>
-        )}
-        {LearnType === "MchooseWithImg" && (
-          <View>
-            <FlatList
-              data={answer}
-              numColumns={2}
-              scrollEnabled={false}
-              renderItem={({ item }) => (
-                <MultiChooseItem
-                  questionType={choosing[randomNum].questionType}
-                  action={() =>
-                    handSelect(
-                      item.id,
-                      choosing[randomNum].questionType === "en" ? "" : item.en,
-                      CTX
-                    )
-                  }
-                  item={item}
-                />
-              )}
-            />
-          </View>
-        )}
-        <ButtonCheck
-          trans={translation}
-          isCheck={isCheck}
-          Check={
-            LearnType === "Typing" || LearnType === "Listening"
-              ? Submit
-              : _Check
-          }
-        />
-        <ResultModal
-          visible={isCheck}
-          correctAnswer={correctAnswer}
-          action={ShowResult}
-          isCorrect={iscorrect}
-        />
-        <ReactNativeModal
-          isVisible={!isGet}
-          renderToHardwareTextureAndroid
-          removeClippedSubviews
-          backdropOpacity={0}
-          animationOut={"fadeOut"}
-          animationIn={"fadeIn"}
-          children={
+          {LearnType === "MchooseWithOutImg" && (
             <View>
-              <ActivityIndicator color="indigo" size={50} />
+              <FlatList
+                data={answer}
+                numColumns={1}
+                scrollEnabled={false}
+                renderItem={({ item }) => (
+                  <LinearMultiChoose
+                    CTX={CTX}
+                    questionType={choosing[randomNum].questionType}
+                    action={() =>
+                      handSelect(
+                        item.id,
+                        choosing[randomNum].questionType === "en"
+                          ? ""
+                          : item.en,
+                        CTX
+                      )
+                    }
+                    item={item}
+                  />
+                )}
+              />
             </View>
-          }
-        />
-      </KeyboardAvoidingView>
+          )}
+          {LearnType === "MchooseWithImg" && (
+            <View>
+              <FlatList
+                data={answer}
+                numColumns={2}
+                scrollEnabled={false}
+                renderItem={({ item }) => (
+                  <MultiChooseItem
+                    questionType={choosing[randomNum].questionType}
+                    action={() =>
+                      handSelect(
+                        item.id,
+                        choosing[randomNum].questionType === "en"
+                          ? ""
+                          : item.en,
+                        CTX
+                      )
+                    }
+                    item={item}
+                  />
+                )}
+              />
+            </View>
+          )}
+          <ButtonCheck
+            trans={translation}
+            isCheck={isCheck}
+            Check={
+              LearnType === "Typing" || LearnType === "Listening"
+                ? Submit
+                : _Check
+            }
+          />
+          <ResultModal
+            visible={isCheck}
+            correctAnswer={correctAnswer}
+            action={ShowResult}
+            isCorrect={iscorrect}
+          />
+          <ReactNativeModal
+            isVisible={!isGet}
+            renderToHardwareTextureAndroid
+            removeClippedSubviews
+            backdropOpacity={0}
+            animationOut={"fadeOut"}
+            animationIn={"fadeIn"}
+            children={
+              <View>
+                <ActivityIndicator color="indigo" size={50} />
+              </View>
+            }
+          />
+        </KeyboardAvoidingView>
+      </Animated.View>
     </>
   );
 }
