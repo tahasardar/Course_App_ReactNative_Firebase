@@ -14,6 +14,7 @@ import AwesomeButton, {
   ThemedButton,
 } from "react-native-really-awesome-button";
 import { MD2Colors } from "react-native-paper";
+import { handleAirhorn, handleButtonUp } from "../functions/handle";
 
 export default function ResultModal({
   visible,
@@ -24,22 +25,7 @@ export default function ResultModal({
   const { width, height } = Dimensions.get("screen");
   const slideAnimation = useRef(new Animated.Value(0)).current;
 
-  handleAirhorn = async () => {
-    try {
-      Animated.timing(slideAnimation, {
-        toValue: 1,
-        duration: 100,
-        useNativeDriver: false,
-      }).start();
-    } catch (e) {}
-  };
-  handleButtonUp = () => {
-    Animated.timing(slideAnimation, {
-      toValue: 0,
-      duration: 50,
-      useNativeDriver: false,
-    }).start();
-  };
+  
   const inner = {
     borderRadius: slideAnimation.interpolate({
       inputRange: [0, 1],
@@ -49,11 +35,11 @@ export default function ResultModal({
   const heightStyle = {
     marginTop: slideAnimation.interpolate({
       inputRange: [0, 1],
-      outputRange: [-8, 0],
+      outputRange: [-5, 0],
     }),
     paddingBottom: slideAnimation.interpolate({
       inputRange: [0, 1],
-      outputRange: [8, 0],
+      outputRange: [5, 0],
     }),
   };
   const { colors } = useTheme();
@@ -71,7 +57,8 @@ export default function ResultModal({
       children={
         <View
           style={{ backgroundColor: colors.card }}
-          className={`border-t-[1px] border-gray-200 justify-center rounded-tl-xl rounded-tr-xl`}
+          className={`border-t-[1px] border-gray-200 
+          justify-center rounded-tl-xl rounded-tr-xl`}
         >
           <Text
             style={[Fonts.rabar]}
@@ -84,19 +71,19 @@ export default function ResultModal({
           {!isCorrect && (
             <Text
               style={[Fonts.rabar]}
-              className="px-4 capitalize text-right text-red-700 text-lg"
+              className="px-4 mb-4 capitalize text-right text-red-700 text-lg"
             >
               {"بەرسف : " + correctAnswer}
             </Text>
           )}
 
-          <View className="items-center m-3 justify-center">
+          <View className="items-center mt-1 mb-2 justify-center">
             <TouchableWithoutFeedback
               onPress={action}
-              onPressIn={handleAirhorn}
-              onPressOut={handleButtonUp}
+              onPressIn={()=>handleAirhorn(slideAnimation)}
+              onPressOut={()=>handleButtonUp(slideAnimation)}
             >
-              <View className="w-[90%] h-14">
+              <View className="w-[90%] h-12">
                 <View className="rounded-full">
                   <Animated.View
                     className={`rounded-full  ${

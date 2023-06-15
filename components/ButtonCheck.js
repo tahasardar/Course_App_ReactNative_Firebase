@@ -8,26 +8,11 @@ import { TouchableWithoutFeedback } from "react-native";
 import { Animated } from "react-native";
 import { StyleSheet } from "react-native";
 import { useRef } from "react";
+import { handleAirhorn, handleButtonUp } from "../functions/handle";
 export default function ButtonCheck({ Check, trans, isCheck }) {
   const CTX = useContext(Scontext);
   const slideAnimation = useRef(new Animated.Value(0)).current;
-  const [disabled, setDisabled] = useState();
-  handleAirhorn = async () => {
-    try {
-      Animated.timing(slideAnimation, {
-        toValue: 1,
-        duration: 100,
-        useNativeDriver: false,
-      }).start();
-    } catch (e) {}
-  };
-  handleButtonUp = () => {
-    Animated.timing(slideAnimation, {
-      toValue: 0,
-      duration: 50,
-      useNativeDriver: false,
-    }).start();
-  };
+  
   const inner = {
     borderRadius: slideAnimation.interpolate({
       inputRange: [0, 1],
@@ -37,22 +22,22 @@ export default function ButtonCheck({ Check, trans, isCheck }) {
   const heightStyle = {
     marginTop: slideAnimation.interpolate({
       inputRange: [0, 1],
-      outputRange: [-8, 0],
+      outputRange: [-5, 0],
     }),
     paddingBottom: slideAnimation.interpolate({
       inputRange: [0, 1],
-      outputRange: [8, 0],
+      outputRange: [5, 0],
     }),
   };
   return (
-    <View className="items-center m-3 justify-center">
+    <View className="items-center mt-1 mb-2 justify-center">
       <TouchableWithoutFeedback
         onPress={Check}
         disabled={CTX.id === "" && trans === ""}
-        onPressIn={handleAirhorn}
-        onPressOut={handleButtonUp}
+        onPressIn={()=>handleAirhorn(slideAnimation)}
+        onPressOut={()=>handleButtonUp(slideAnimation)}
       >
-        <View className="w-[90%] h-14">
+        <View className="w-[90%] h-12">
           <View className="rounded-full">
             <Animated.View
               className={`rounded-full ${

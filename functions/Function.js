@@ -114,12 +114,8 @@ export const playFinalSound = async () => {
 };
 
 export function removedDotsAndSpaces(str) {
-  if (str === undefined) {
-    return;
-  } else {
-    const removedDotsAndSpaces = str.replace(/[.\s?؟!]/g, "");
-    return removedDotsAndSpaces.toLowerCase();
-  }
+  const removedDotsAndSpaces = str.replace(/[.\s?؟!]/g, "");
+  return removedDotsAndSpaces.toLowerCase();
 }
 
 export function Check(
@@ -195,60 +191,47 @@ export function SubmitWriting(
         return;
       }
     } else {
-      if (removedDotsAndSpaces(choosing[randomNum].questionType) === "ku") {
-        const hasAlternative = answer.some((item) =>
-          item.hasOwnProperty("alternative")
-        );
+      const hasAlternative = answer.some((item) =>
+        item.hasOwnProperty("alternative")
+      );
 
-        if (hasAlternative) {
-          const filter = answer.filter((e) => e.alternative);
-          const newdata = solveData(filter);
-          const alternative = newdata.find((e) => "alternative" in e);
-          const finalAlternative = solveData(alternative.alternative);
-          if (
-            finalAlternative.some(
-              (item) =>
-                removedDotsAndSpaces(item.value) === removedDotsAndSpaces(e)
-            )
-          ) {
-            playSoundCorrect();
-            setProgress((c) => c + 1 / choosing.length);
-            setTakenNumber((c) => [...c, choosing[randomNum].id]);
-            setIscorrect(true);
-            setisCheck(true);
-            return;
-          } else {
-            playSoundWrong();
-            setisCheck(true);
-            setIscorrect(false);
-            return;
-          }
-        } else {
-          if (removedDotsAndSpaces(e) === removedDotsAndSpaces(correctAnswer)) {
-            playSoundCorrect();
-            setProgress((c) => c + 1 / choosing.length);
-            setTakenNumber((c) => [...c, choosing[randomNum].id]);
-            setIscorrect(true);
-            setisCheck(true);
-            return;
-          } else {
-            playSoundWrong();
-            setisCheck(true);
-            setIscorrect(false);
-            return;
-          }
-        }
-      } else {
-        if (removedDotsAndSpaces(e) === removedDotsAndSpaces(correctAnswer)) {
+      if (hasAlternative) {
+        const filter = answer.filter((e) => e.alternative);
+        const newdata = solveData(filter);
+        const alternative = newdata.find((e) => "alternative" in e);
+        const finalAlternative = solveData(alternative.alternative);
+        if (
+          finalAlternative.some(
+            (item) =>
+              removedDotsAndSpaces(item.value) ===
+              removedDotsAndSpaces(e)
+          )
+        ) {
           playSoundCorrect();
-          setTakenNumber((c) => [...c, choosing[randomNum].id]);
           setProgress((c) => c + 1 / choosing.length);
+          setTakenNumber((c) => [...c, choosing[randomNum].id]);
           setIscorrect(true);
           setisCheck(true);
+          return;
         } else {
           playSoundWrong();
           setisCheck(true);
           setIscorrect(false);
+          return;
+        }
+      } else {
+        if (removedDotsAndSpaces(correctAnswer) === removedDotsAndSpaces(e)) {
+          playSoundCorrect();
+          setProgress((c) => c + 1 / choosing.length);
+          setTakenNumber((c) => [...c, choosing[randomNum].id]);
+          setIscorrect(true);
+          setisCheck(true);
+          return;
+        } else {
+          playSoundWrong();
+          setisCheck(true);
+          setIscorrect(false);
+          return;
         }
       }
     }

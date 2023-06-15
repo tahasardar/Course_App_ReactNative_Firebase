@@ -216,7 +216,7 @@ export default function Learn() {
                 returnKeyType="done"
                 onSubmitEditing={Submit}
                 multiline
-                textAlignVertical="top"
+                // textAlignVertical="top"
                 focusable={false}
                 value={translation}
                 ho
@@ -227,8 +227,14 @@ export default function Learn() {
                   Fonts.rabar,
                   { color: colors.text, backgroundColor: colors.card },
                 ]}
-                className="border  border-gray-300 mx-4
-              h-min t text-start p-4 mt-6 bg-gray-100 text-lg rounded-3xl "
+                className={`border border-gray-300 mx-4
+              h-min  p-4 mt-6 bg-gray-100 
+              text-lg rounded-2xl ${
+                choosing[randomNum].questionType === "en" 
+                && LearnType!=='Listening'
+                  ? "text-right"
+                  : "text-left"
+              }`}
                 placeholder={
                   choosing[randomNum].questionType === "en" &&
                   LearnType !== "Listening"
