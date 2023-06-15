@@ -112,12 +112,10 @@ export const playFinalSound = async () => {
     console.log(error);
   }
 };
-
 export function removedDotsAndSpaces(str) {
   const removedDotsAndSpaces = str.replace(/[.\s?؟!]/g, "");
   return removedDotsAndSpaces.toLowerCase();
 }
-
 export function Check(
   answer,
   choosing,
@@ -159,7 +157,6 @@ export function Check(
     }
   }
 }
-
 export function SubmitWriting(
   e,
   choosing,
@@ -203,8 +200,7 @@ export function SubmitWriting(
         if (
           finalAlternative.some(
             (item) =>
-              removedDotsAndSpaces(item.value) ===
-              removedDotsAndSpaces(e)
+              removedDotsAndSpaces(item.value) === removedDotsAndSpaces(e)
           )
         ) {
           playSoundCorrect();
@@ -237,7 +233,6 @@ export function SubmitWriting(
     }
   }
 }
-
 export function setChoose(array, levelID, question) {
   let NewArray = [...array];
   NewArray = NewArray.filter(
@@ -265,7 +260,6 @@ export function getLimitedChoose(array, question) {
 
   return NewArray;
 }
-
 export function setProgressIsFinshed(
   level,
   index,
@@ -419,11 +413,19 @@ export function randomChoose(
             removedDotsAndSpaces(choosing[i].levelID)
       );
       if (a.length > 0) {
-        setCorrectAnswer(a[0].ku);
-        setRandomNum(i);
-        setLearnType(LearnTypes[indexes]);
-        setIsGet(true);
-        Speak(choosing[i].question);
+        if (LearnTypes[indexes] === "Listening") {
+          setCorrectAnswer(a[0].en);
+          setRandomNum(i);
+          setLearnType(LearnTypes[indexes]);
+          setIsGet(true);
+          Speak(choosing[i].question);
+        } else {
+          setCorrectAnswer(a[0].ku);
+          setRandomNum(i);
+          setLearnType(LearnTypes[indexes]);
+          setIsGet(true);
+          Speak(choosing[i].question);
+        }
       }
     } else {
       if (LearnTypes[indexes] === "Listening") {
@@ -450,7 +452,6 @@ export function randomChoose(
     return;
   }
 }
-
 export const shuffleArray = (array) => {
   const newArray = [...array];
   for (let i = newArray.length - 1; i > 0; i--) {
@@ -561,7 +562,6 @@ export function SignUps(
     setVisibile(true);
   }
 }
-
 export function SignIn(emails, passwords, setVisible, setMsg, setShowLoad) {
   setVisible(false);
   if (emails.length > 0) {

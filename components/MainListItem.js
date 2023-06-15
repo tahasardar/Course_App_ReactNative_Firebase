@@ -100,7 +100,7 @@ export default function MainListItem({ secondData }) {
         renderItem={({ item, index }) => (
           <View>
             <View
-              style={{ backgroundColor: colors.bottom }}
+              style={{ backgroundColor: colors.secondCard }}
               className="shadow-2xl rounded-2xl mx-4 mt-4"
             >
               <View className="flex-row justify-between p-4 space-x-2">

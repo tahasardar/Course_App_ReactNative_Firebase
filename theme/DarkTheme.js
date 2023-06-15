@@ -6,6 +6,7 @@ const DarkTheme = {
         card:'#141a1f',
         placeholderColor:'lightgray',
         bottom:'#0d161a',
+        secondCard:'#0d161a'
        
     }
 };

@@ -6,6 +6,7 @@ const DefaultTheme = {
         card:'#fff',
         placeholderColor:'indigo',
         bottom:'#fff',
+        secondCard:'#f0f0f0',
     }
 };
 

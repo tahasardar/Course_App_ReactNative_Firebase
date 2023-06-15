@@ -12,7 +12,7 @@ import { handleAirhorn, handleButtonUp } from "../functions/handle";
 export default function ButtonCheck({ Check, trans, isCheck }) {
   const CTX = useContext(Scontext);
   const slideAnimation = useRef(new Animated.Value(0)).current;
-  
+
   const inner = {
     borderRadius: slideAnimation.interpolate({
       inputRange: [0, 1],
@@ -26,7 +26,7 @@ export default function ButtonCheck({ Check, trans, isCheck }) {
     }),
     paddingBottom: slideAnimation.interpolate({
       inputRange: [0, 1],
-      outputRange: [5, 0],
+      outputRange: [CTX.id === "" && trans === "" ? 0 : 5, 0],
     }),
   };
   return (
@@ -34,8 +34,8 @@ export default function ButtonCheck({ Check, trans, isCheck }) {
       <TouchableWithoutFeedback
         onPress={Check}
         disabled={CTX.id === "" && trans === ""}
-        onPressIn={()=>handleAirhorn(slideAnimation)}
-        onPressOut={()=>handleButtonUp(slideAnimation)}
+        onPressIn={() => handleAirhorn(slideAnimation)}
+        onPressOut={() => handleButtonUp(slideAnimation)}
       >
         <View className="w-[90%] h-12">
           <View className="rounded-full">

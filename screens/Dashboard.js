@@ -22,16 +22,24 @@ export default function Dashboard() {
   const [level1, setLevel1] = useState([]);
   const { isDarkTheme, setIsDarkTheme } = useContext(AppContext);
   function setTheme() {
-    nav.navigate('Size')
-    // if (isDarkTheme) {
-    //   setIsDarkTheme(false);
-    //   AsyncStorage.setItem("theme", "no");
-    // } else {
-    //   setIsDarkTheme(true);
-    //   AsyncStorage.setItem("theme", "yes");
-    // }
+    nav.navigate("Size");
   }
-
+  function Theme() {
+    if (isDarkTheme) {
+      setIsDarkTheme(false);
+      AsyncStorage.setItem("theme", "no");
+    } else {
+      setIsDarkTheme(true);
+      AsyncStorage.setItem("theme", "yes");
+    }
+    if (isDarkTheme) {
+      setIsDarkTheme(false);
+      AsyncStorage.setItem("theme", "no");
+    } else {
+      setIsDarkTheme(true);
+      AsyncStorage.setItem("theme", "yes");
+    }
+  }
   useEffect(() => {
     function fetchEnglishLevels() {
       firebase
@@ -74,12 +82,12 @@ export default function Dashboard() {
       <SafeAreaView className={`flex-1 ${Platform.OS == "android" && "mt-10"}`}>
         {/* topbar */}
         <View className="flex-row items-center justify-between mr-4">
-          <View className="flex-row items-center">
+          <TouchableOpacity onPress={Theme} className="flex-row items-center">
             <Image
               className="w-32 h-12"
               source={require("../assets/icourse.png")}
             />
-          </View>
+          </TouchableOpacity>
           <TouchableOpacity
             onPress={setTheme}
             className="flex-row items-center space-x-3"
