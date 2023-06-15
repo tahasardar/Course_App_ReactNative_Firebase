@@ -1,5 +1,12 @@
-import { View, Text, Dimensions, TouchableOpacity } from "react-native";
-import React from "react";
+import {
+  View,
+  Text,
+  Dimensions,
+  TouchableOpacity,
+  TouchableWithoutFeedback,
+  Animated,
+} from "react-native";
+import React, { useRef } from "react";
 import { useTheme } from "@react-navigation/native";
 import ReactNativeModal from "react-native-modal";
 import Fonts from "../styles/Fonts";
@@ -15,8 +22,41 @@ export default function ResultModal({
   correctAnswer,
 }) {
   const { width, height } = Dimensions.get("screen");
+  const slideAnimation = useRef(new Animated.Value(0)).current;
 
-  const {colors} = useTheme();
+  handleAirhorn = async () => {
+    try {
+      Animated.timing(slideAnimation, {
+        toValue: 1,
+        duration: 100,
+        useNativeDriver: false,
+      }).start();
+    } catch (e) {}
+  };
+  handleButtonUp = () => {
+    Animated.timing(slideAnimation, {
+      toValue: 0,
+      duration: 50,
+      useNativeDriver: false,
+    }).start();
+  };
+  const inner = {
+    borderRadius: slideAnimation.interpolate({
+      inputRange: [0, 1],
+      outputRange: [15, 0],
+    }),
+  };
+  const heightStyle = {
+    marginTop: slideAnimation.interpolate({
+      inputRange: [0, 1],
+      outputRange: [-8, 0],
+    }),
+    paddingBottom: slideAnimation.interpolate({
+      inputRange: [0, 1],
+      outputRange: [8, 0],
+    }),
+  };
+  const { colors } = useTheme();
   return (
     <ReactNativeModal
       renderToHardwareTextureAndroid
@@ -30,13 +70,13 @@ export default function ResultModal({
       isVisible={visible}
       children={
         <View
-        style={{backgroundColor:colors.card}}
+          style={{ backgroundColor: colors.card }}
           className={`border-t-[1px] border-gray-200 justify-center rounded-tl-xl rounded-tr-xl`}
         >
           <Text
             style={[Fonts.rabar]}
             className={`p-4 text-right ${
-              isCorrect ? "text-green-600" : "text-red-600"
+              isCorrect ? "text-green-600" : "text-red-700"
             } text-lg`}
           >
             {isCorrect ? "دەست خوش" : "خەلەتە"}
@@ -44,36 +84,43 @@ export default function ResultModal({
           {!isCorrect && (
             <Text
               style={[Fonts.rabar]}
-              className="px-4 capitalize text-right text-red-600 text-lg"
+              className="px-4 capitalize text-right text-red-700 text-lg"
             >
               {"بەرسف : " + correctAnswer}
             </Text>
           )}
-          <View className="items-center mt-3">
-            <ThemedButton
-              name={"rick"}
-              springRelease
-              width={350}
-              style={{
-                marginBottom: 10,
-              }}
-              backgroundShadow="transparent"
-              backgroundColor={
-                isCorrect ? MD2Colors.green700 : MD2Colors.red700
-              }
-              backgroundDarker={
-                isCorrect ? MD2Colors.green800 : MD2Colors.red800
-              }
+
+          <View className="items-center m-3 justify-center">
+            <TouchableWithoutFeedback
               onPress={action}
-              type="primary"
+              onPressIn={handleAirhorn}
+              onPressOut={handleButtonUp}
             >
-              <Text
-                className="text-lg"
-                style={[Fonts.rabar, { color: "white" }]}
-              >
-                دیڤدا
-              </Text>
-            </ThemedButton>
+              <View className="w-[90%] h-14">
+                <View className="rounded-full">
+                  <Animated.View
+                    className={`rounded-full  ${
+                      isCorrect ? "bg-green-700" : "bg-red-700"
+                    }`}
+                    style={[heightStyle]}
+                  >
+                    <Animated.View
+                      className={`rounded-full h-full justify-center items-center ${
+                        isCorrect ? "bg-green-600" : "bg-red-600"
+                      }`}
+                      style={[inner]}
+                    >
+                      <Text
+                        style={[Fonts.rabar]}
+                        className="text-white text-lg"
+                      >
+                        دیڤدا
+                      </Text>
+                    </Animated.View>
+                  </Animated.View>
+                </View>
+              </View>
+            </TouchableWithoutFeedback>
           </View>
         </View>
       }
