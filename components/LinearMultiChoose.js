@@ -1,4 +1,4 @@
-import { View, Text, TouchableOpacity } from "react-native";
+import { View, Text} from "react-native";
 import React from "react";
 import { useTheme } from "@react-navigation/native";
 import Fonts from "../styles/Fonts";
@@ -7,7 +7,7 @@ import { Animated } from "react-native";
 import { handleAirhorn, handleButtonUp } from "../functions/handle";
 import { useRef } from "react";
 
-export default function LinearMultiChoose({ action, CTX, item, questionType }) {
+export default function LinearMultiChoose({ action, Context, item, questionType}) {
   const { colors } = useTheme();
   const slideAnimation = useRef(new Animated.Value(0)).current;
   
@@ -37,7 +37,7 @@ export default function LinearMultiChoose({ action, CTX, item, questionType }) {
       <View className="w-[90%] h-14">
         <View className="rounded-full">
           <Animated.View
-            className={`rounded-full ${CTX.id === item.id ? "bg-green-600 border-green-600" : "bg-gray-200 border-gray-200"} border-[2px] `}
+            className={`rounded-full ${Context.id === item.id ? "bg-green-600 border-green-600" : "bg-gray-200 border-gray-200"} border-[2px] `}
             style={[heightStyle]}
           >
             <Animated.View
@@ -56,21 +56,6 @@ export default function LinearMultiChoose({ action, CTX, item, questionType }) {
       </View>
     </TouchableWithoutFeedback>
   </View>
-  //   <TouchableOpacity
-  //     onPress={action}
-  //     className={`
-  //   ${CTX.id === item.id ? "border-green-600" : "border-indigo-200"}
-  // items-center justify-center my-2 p-3 mx-4 rounded-full border-[2px] 
-  // `}
-  //   >
-  //     <Text
-  //       style={[Fonts.rabar, { color: colors.text }]}
-  //       className={`text-lg capitalize
-   
-  //   `}
-  //     >
-  //       {questionType === "en" ? item.ku : item.en}
-  //     </Text>
-  //   </TouchableOpacity>
+  
   );
 }

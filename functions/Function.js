@@ -50,7 +50,10 @@ export function CheckValue(index, les, userData, child) {
   let i = 0;
 
   if (userData[index] !== undefined) {
-    if (userData[index][child] !== undefined && userData[index][child][les] !== undefined) {
+    if (
+      userData[index][child] !== undefined &&
+      userData[index][child][les] !== undefined
+    ) {
       i = userData[index][child][les].value;
     }
   }
@@ -62,7 +65,10 @@ export function ChangeColor(index, les, userData, child) {
   let i = "indigo";
   if (index) {
     if (userData[index] !== undefined) {
-      if (userData[index][child] !== undefined && userData[index][child][les] !== undefined) {
+      if (
+        userData[index][child] !== undefined &&
+        userData[index][child][les] !== undefined
+      ) {
         if (userData[index][child][les].value > 4) {
           i = "gold";
         }
@@ -403,8 +409,7 @@ export function randomChoose(
   answer,
   setLearnType,
   setAnswer,
-  words,
-  isGet
+  words
 ) {
   const i = Math.floor(Math.random() * choosing.length);
   if (!takenNumber.includes(choosing[i].id)) {

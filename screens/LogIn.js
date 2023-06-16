@@ -1,11 +1,4 @@
-import {
-  View,
-  SafeAreaView,
-  Image,
-  KeyboardAvoidingView,
-  Text,
-  ActivityIndicator,
-} from "react-native";
+import { View, Image, KeyboardAvoidingView } from "react-native";
 import React, { useState } from "react";
 import { StatusBar } from "expo-status-bar";
 import { MaterialCommunityIcons } from "@expo/vector-icons";

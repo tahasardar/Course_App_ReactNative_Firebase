@@ -174,7 +174,7 @@ export default function MainListItem({ secondData }) {
                     <View className="items-center mx-4 space-y-3">
                       <TouchableOpacity
                         onPress={() =>
-                          nav.navigate("Learn", {
+                          nav.navigate("Word", {
                             word: items.item,
                             mainData: data,
                             index: item.id,

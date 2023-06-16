@@ -11,10 +11,10 @@ import LightTheme from "./theme/LightTheme";
 import { AppContext } from "./context/AppContext";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import Root from "./screens/Root";
-import Learn from "./screens/Learn";
 import SelectContext from "./context/SelectContext";
 import MeasureViewSize from "./screens/MeasureViewSize";
 import Verb from "./screens/Verb";
+import Word from "./screens/Word";
 export default function App() {
   const Stack = createNativeStackNavigator();
   const [isDarkTheme, setIsDarkTheme] = useState(false);
@@ -54,7 +54,7 @@ export default function App() {
   }, []);
 
   if (!isFontLoaded) {
-    return undefined;
+    return;
   } else {
     Splash.hideAsync();
   }
@@ -71,11 +71,11 @@ export default function App() {
             }}
           >
             <Stack.Screen name="Home" component={Main} />
+            <Stack.Screen name="Word" component={Word} />
             <Stack.Screen name="Verb" component={Verb} />
             <Stack.Screen name="Dash" component={Root} />
             <Stack.Screen name="LogIn" component={LogIn} />
             <Stack.Screen name="SignUp" component={SignUp} />
-            <Stack.Screen name="Learn" component={Learn} />
             <Stack.Screen name="Size" component={MeasureViewSize} />
           </Stack.Navigator>
         </AppContext.Provider>

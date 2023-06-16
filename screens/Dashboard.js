@@ -16,14 +16,17 @@ import { AppContext } from "../context/AppContext";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { solveData } from "../functions/Function";
 import MainListItem from "../components/MainListItem";
+import CustomStatuebar from "../components/CustomStatuebar";
 export default function Dashboard() {
   const nav = useNavigation();
   const { colors } = useTheme();
   const [level1, setLevel1] = useState([]);
   const { isDarkTheme, setIsDarkTheme } = useContext(AppContext);
-  function setTheme() {
+  //navigate to another screen
+  function navigate() {
     nav.navigate("Size");
   }
+  //change theme
   function Theme() {
     if (isDarkTheme) {
       setIsDarkTheme(false);
@@ -32,14 +35,8 @@ export default function Dashboard() {
       setIsDarkTheme(true);
       AsyncStorage.setItem("theme", "yes");
     }
-    if (isDarkTheme) {
-      setIsDarkTheme(false);
-      AsyncStorage.setItem("theme", "no");
-    } else {
-      setIsDarkTheme(true);
-      AsyncStorage.setItem("theme", "yes");
-    }
   }
+  //fetch all levels
   useEffect(() => {
     function fetchEnglishLevels() {
       firebase
@@ -63,22 +60,10 @@ export default function Dashboard() {
     }
     fetchEnglishLevels();
   }, []);
-  function signOut() {
-    firebase
-      .auth()
-      .signOut()
-      .then((e) => {
-        AsyncStorage.setItem("islogin", "Home");
-        nav.reset({
-          index: 0,
-          routes: [{ name: "Home" }],
-        });
-      });
-  }
 
   return (
     <>
-      <StatusBar style="auto" animated hideTransitionAnimation="slide" />
+      <CustomStatuebar />
       <SafeAreaView className={`flex-1 ${Platform.OS == "android" && "mt-10"}`}>
         {/* topbar */}
         <View className="flex-row items-center justify-between mr-4">
@@ -89,7 +74,7 @@ export default function Dashboard() {
             />
           </TouchableOpacity>
           <TouchableOpacity
-            onPress={setTheme}
+            onPress={navigate}
             className="flex-row items-center space-x-3"
           >
             <Text
@@ -104,9 +89,10 @@ export default function Dashboard() {
             />
           </TouchableOpacity>
         </View>
+        {/* end topbar */}
         <FlatList
           data={level1}
-          key={(item, index) => item.id}
+          key={(item) => item.id}
           renderItem={({ item }) => <MainListItem secondData={item} />}
         />
       </SafeAreaView>
