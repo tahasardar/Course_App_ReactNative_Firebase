@@ -50,6 +50,7 @@ export default function Learn() {
   const [iscorrect, setIscorrect] = useState(false);
   const [correctAnswer, setCorrectAnswer] = useState("");
   const choosing = solveData(route.params.word.wordChoose);
+  const child="word";
   const [LearnType, setLearnType] = useState("");
   const { isSetProgress, setIsSetProgress } = useContext(AppContext);
   const [answer, setAnswer] = useState([]);
@@ -100,7 +101,9 @@ export default function Learn() {
       isSetProgress,
       setIsSetProgress,
       setIsGet,
-      animateContent2
+      animateContent2,
+      child
+      
     );
   const _Check = () =>
     Check(

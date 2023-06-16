@@ -16,7 +16,7 @@ import {
     Check,
     handSelect,
     OnShowModal,
-    randomChoose,
+    randomVerbs,
     solveData,
     Speak,
     SubmitWriting,
@@ -34,7 +34,7 @@ import {
   import { ThemedButton } from "react-native-really-awesome-button";
   import ReactNativeModal from "react-native-modal";
   import { ActivityIndicator } from "react-native-paper";
-  export default function Verbs() {
+  export default function Verb() {
     const keyboardBehavior = Platform.OS === "ios" ? "padding" : "height";
     const route = useRoute();
     const nav = useNavigation();
@@ -49,13 +49,14 @@ import {
     const [isGet, setIsGet] = useState(false);
     const [iscorrect, setIscorrect] = useState(false);
     const [correctAnswer, setCorrectAnswer] = useState("");
-    const choosing = solveData(route.params.word.verbChoose);
+    const choosing = solveData(route.params.verb.verbChoose);
     const [LearnType, setLearnType] = useState("");
     const { isSetProgress, setIsSetProgress } = useContext(AppContext);
     const [answer, setAnswer] = useState([]);
+    const child="verb";
   
     useEffect(() => {
-      randomChoose(
+      randomVerbs(
         choosing,
         takenNumber,
         setIsTaken,
@@ -67,7 +68,6 @@ import {
         setLearnType,
         setAnswer,
         route.params.verbs,
-        isGet
       );
       animateContent();
     }, [isTaken]);
@@ -96,11 +96,12 @@ import {
         nav,
         route.params.level,
         route.params.index,
-        route.params.word.id,
+        route.params.verb.id,
         isSetProgress,
         setIsSetProgress,
         setIsGet,
-        animateContent2
+        animateContent2,
+        child
       );
     const _Check = () =>
       Check(
@@ -269,30 +270,7 @@ import {
                 />
               </View>
             )}
-            {LearnType === "MchooseWithImg" && (
-              <View>
-                <FlatList
-                  data={answer}
-                  numColumns={2}
-                  scrollEnabled={false}
-                  renderItem={({ item }) => (
-                    <MultiChooseItem
-                      questionType={choosing[randomNum].questionType}
-                      action={() =>
-                        handSelect(
-                          item.id,
-                          choosing[randomNum].questionType === "en"
-                            ? ""
-                            : item.en,
-                          CTX
-                        )
-                      }
-                      item={item}
-                    />
-                  )}
-                />
-              </View>
-            )}
+         
             <ButtonCheck
               trans={translation}
               isCheck={isCheck}

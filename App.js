@@ -6,7 +6,6 @@ import * as Splash from "expo-splash-screen";
 import Main from "./screens/Main";
 import LogIn from "./screens/LogIn";
 import SignUp from "./screens/SignUp";
-import Dashboard from "./screens/Dashboard";
 import DarkTheme from "./theme/DarkTheme";
 import LightTheme from "./theme/LightTheme";
 import { AppContext } from "./context/AppContext";
@@ -15,7 +14,7 @@ import Root from "./screens/Root";
 import Learn from "./screens/Learn";
 import SelectContext from "./context/SelectContext";
 import MeasureViewSize from "./screens/MeasureViewSize";
-import Verbs from "./screens/verbs";
+import Verb from "./screens/Verb";
 export default function App() {
   const Stack = createNativeStackNavigator();
   const [isDarkTheme, setIsDarkTheme] = useState(false);
@@ -72,11 +71,11 @@ export default function App() {
             }}
           >
             <Stack.Screen name="Home" component={Main} />
+            <Stack.Screen name="Verb" component={Verb} />
             <Stack.Screen name="Dash" component={Root} />
             <Stack.Screen name="LogIn" component={LogIn} />
             <Stack.Screen name="SignUp" component={SignUp} />
             <Stack.Screen name="Learn" component={Learn} />
-            <Stack.Screen name="Verbs" component={Verbs} />
             <Stack.Screen name="Size" component={MeasureViewSize} />
           </Stack.Navigator>
         </AppContext.Provider>

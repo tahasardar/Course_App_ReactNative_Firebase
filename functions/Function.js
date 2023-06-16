@@ -9,6 +9,7 @@ const LearnTypes = [
   "Typing",
   "Listening",
 ];
+const LearnverbType = ["MchooseWithOutImg", "Typing", "Listening"];
 export function solveData(item) {
   if (item) {
     const datas = Object.keys(item).map((key, index) => ({
@@ -20,39 +21,49 @@ export function solveData(item) {
 }
 export function getProgress(lessons, index, userData) {
   j = 0;
-  const newData = solveData(lessons);
-  const length = newData.length;
-
-  for (i = 0; i < length; i++) {
+  const a1Data = solveData(lessons[index]);
+  const a1length = a1Data.length;
+  const ids = [];
+  for (let i = 0; i < a1length; i++) {
+    const itemindex = a1Data[i].id;
+    ids.push(a1Data[i][a1Data[i].id]);
+    const newData = solveData(lessons[index][itemindex]);
     if (userData[index] !== undefined) {
-      if (userData[index]["word"][newData[i].id] !== undefined) {
-        if (userData[index]["word"][newData[i].id].isComplete) {
-          j += 1;
+      const userdatasolved = solveData(userData[index][itemindex]);
+      if (userdatasolved !== undefined) {
+        for (let t = 0; t < userdatasolved.length; t++) {
+          if (userdatasolved[t].isComplete !== undefined) {
+            res = 0;
+            if (userdatasolved[t].isComplete) {
+              res++;
+              res = res / newData.length;
+              j = j + res;
+            }
+          }
         }
       }
     }
   }
-
-  return j;
+  return j / a1length;
 }
-export function CheckValue(index, les, userData) {
+export function CheckValue(index, les, userData, child) {
   let i = 0;
-  if (index) {
-    if (userData[index] !== undefined) {
-      if (userData[index].word[les] !== undefined) {
-        i = userData[index].word[les].value;
-      }
+
+  if (userData[index] !== undefined) {
+    if (userData[index][child] !== undefined && userData[index][child][les] !== undefined) {
+      i = userData[index][child][les].value;
     }
   }
+
   return i;
 }
 
-export function ChangeColor(index, les, userData) {
+export function ChangeColor(index, les, userData, child) {
   let i = "indigo";
   if (index) {
     if (userData[index] !== undefined) {
-      if (userData[index].word[les] !== undefined) {
-        if (userData[index].word[les].value > 4) {
+      if (userData[index][child] !== undefined && userData[index][child][les] !== undefined) {
+        if (userData[index][child][les].value > 4) {
           i = "gold";
         }
       }
@@ -263,9 +274,10 @@ export function getLimitedChoose(array, question) {
 export function setProgressIsFinshed(
   level,
   index,
-  wordId,
+  Id,
   isSetProgress,
-  setIsSetProgress
+  setIsSetProgress,
+  child
 ) {
   firebase
     .database()
@@ -274,8 +286,8 @@ export function setProgressIsFinshed(
     .child("progress")
     .child(level)
     .child(index)
-    .child("word")
-    .child(wordId)
+    .child(child)
+    .child(Id)
     .once("value")
     .then((e) => {
       if (e.exists()) {
@@ -288,8 +300,8 @@ export function setProgressIsFinshed(
               .child("progress")
               .child(level)
               .child(index)
-              .child("word")
-              .child(wordId)
+              .child(child)
+              .child(Id)
               .update({
                 isComplete: true,
                 value: e.val().value + 1,
@@ -308,8 +320,8 @@ export function setProgressIsFinshed(
               .child("progress")
               .child(level)
               .child(index)
-              .child("word")
-              .child(wordId)
+              .child(child)
+              .child(Id)
               .update({
                 value: e.val().value + 1,
                 isComplete: false,
@@ -330,8 +342,8 @@ export function setProgressIsFinshed(
           .child("progress")
           .child(level)
           .child(index)
-          .child("word")
-          .child(wordId)
+          .child(child)
+          .child(Id)
           .update({
             value: 1,
           })
@@ -362,12 +374,13 @@ export function OnShowModal(
   isSetProgress,
   serIsprogress,
   setIsGet,
-  animateContent2
+  animateContent2,
+  child
 ) {
   if (takenNumber.length === choosing.length) {
     playFinalSound();
     nav.goBack();
-    setProgressIsFinshed(level, index, id, isSetProgress, serIsprogress);
+    setProgressIsFinshed(level, index, id, isSetProgress, serIsprogress, child);
   } else {
     animateContent2();
     setisCheck(false);
@@ -443,6 +456,78 @@ export function randomChoose(
           setCorrectAnswer(b[0].en);
           setRandomNum(i);
           setLearnType(LearnTypes[indexes]);
+          setIsGet(true);
+        }
+      }
+    }
+  } else {
+    setIsTaken(!isTaken);
+    return;
+  }
+}
+export function randomVerbs(
+  choosing,
+  takenNumber,
+  setIsTaken,
+  setRandomNum,
+  isTaken,
+  setIsGet,
+  setCorrectAnswer,
+  answer,
+  setLearnType,
+  setAnswer,
+  words
+) {
+  const i = Math.floor(Math.random() * choosing.length);
+  if (!takenNumber.includes(choosing[i].id)) {
+    setAnswer(setChoose(words, choosing[i].levelID, choosing[i].question));
+    const indexes = Math.trunc(Math.random() * LearnverbType.length);
+    if (answer.length === 0) {
+      setIsTaken(!isTaken);
+      return;
+    } else {
+      setIsGet(true);
+    }
+
+    if (choosing[i].questionType === "en") {
+      const a = words.filter(
+        (e) =>
+          removedDotsAndSpaces(e.en) ===
+            removedDotsAndSpaces(choosing[i].question) &&
+          removedDotsAndSpaces(e.levelID) ===
+            removedDotsAndSpaces(choosing[i].levelID)
+      );
+      if (a.length > 0) {
+        if (LearnverbType[indexes] === "Listening") {
+          setCorrectAnswer(a[0].en);
+          setRandomNum(i);
+          setLearnType(LearnverbType[indexes]);
+          setIsGet(true);
+          Speak(choosing[i].question);
+        } else {
+          setCorrectAnswer(a[0].ku);
+          setRandomNum(i);
+          setLearnType(LearnverbType[indexes]);
+          setIsGet(true);
+          Speak(choosing[i].question);
+        }
+      }
+    } else {
+      if (LearnverbType[indexes] === "Listening") {
+        setIsTaken(!isTaken);
+        return;
+      } else {
+        const b = words.filter(
+          (e) =>
+            removedDotsAndSpaces(e.ku) ===
+              removedDotsAndSpaces(choosing[i].question) &&
+            removedDotsAndSpaces(e.levelID) ===
+              removedDotsAndSpaces(choosing[i].levelID)
+        );
+        if (b.length > 0) {
+          setCorrectAnswer(b[0].en);
+          setRandomNum(i);
+          setLearnType(LearnverbType[indexes]);
           setIsGet(true);
         }
       }

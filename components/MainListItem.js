@@ -16,6 +16,7 @@ import { firebase } from "../Firebase";
 import CircularProgress from "react-native-circular-progress-indicator";
 import { AppContext } from "../context/AppContext";
 import { ProgressBar } from "react-native-paper";
+import { channel } from "expo-updates";
 export default function MainListItem({ secondData }) {
   const { colors } = useTheme();
   const nav = useNavigation();
@@ -23,7 +24,7 @@ export default function MainListItem({ secondData }) {
   const [userData, setUserData] = useState([]);
   const { isSetProgress } = useContext(AppContext);
   const [words, setWords] = useState([]);
-  const [verbs, setVerbs] = useState([])
+  const [verbs, setVerbs] = useState([]);
 
   useEffect(() => {
     function getDataInsideLevels() {
@@ -34,7 +35,7 @@ export default function MainListItem({ secondData }) {
         .once("value")
         .then((e) => {
           if (e.exists()) {
-            setData(solveData(e.val()));
+            setData(e.val());
           }
         })
         .finally((e) => {
@@ -114,7 +115,7 @@ export default function MainListItem({ secondData }) {
       </View>
 
       <FlatList
-        data={data}
+        data={solveData(data)}
         key={(item, index) => index.toString()}
         renderItem={({ item, index }) => (
           <View>
@@ -141,12 +142,7 @@ export default function MainListItem({ secondData }) {
               </View>
               <ProgressBar
                 className="rounded-3xl m-2 drop-shadow-2xl bg-gray-200 shadow-lg"
-                progress={
-                  item.word &&
-                  1 /
-                    (solveData(item.word).length /
-                      getProgress(item.word, item.id, userData))
-                }
+                progress={item && getProgress(data, item.id, userData, index)}
                 color="green"
                 style={{ height: 12 }}
               />
@@ -189,11 +185,21 @@ export default function MainListItem({ secondData }) {
                         className="relative justify-center items-center"
                       >
                         <CircularProgress
-                          value={CheckValue(item.id, items.item.id, userData)}
+                          value={CheckValue(
+                            item.id,
+                            items.item.id,
+                            userData,
+                            (child = "word"),
+                            items.index
+                          )}
                           radius={50}
                           activeStrokeColor={
-                            ChangeColor(item.id, items.item.id, userData) ===
-                            "gold"
+                            ChangeColor(
+                              item.id,
+                              items.item.id,
+                              userData,
+                              (child = "word")
+                            ) === "gold"
                               ? "green"
                               : "gold"
                           }
@@ -204,12 +210,17 @@ export default function MainListItem({ secondData }) {
                           circleBackgroundColor={ChangeColor(
                             item.id,
                             items.item.id,
-                            userData
+                            userData,
+                            (child = "word")
                           )}
                         />
                         <View className="absolute inset-0 flex items-center justify-center">
-                          {ChangeColor(item.id, items.item.id, userData) ===
-                          "gold" ? (
+                          {ChangeColor(
+                            item.id,
+                            items.item.id,
+                            userData,
+                            (child = "word")
+                          ) === "gold" ? (
                             <FontAwesome
                               name="check"
                               size={60}
@@ -222,7 +233,13 @@ export default function MainListItem({ secondData }) {
                       </TouchableOpacity>
                       <View>
                         <Text style={[Fonts.rabar, { color: colors.text }]}>
-                          {CheckValue(item.id, items.item.id, userData)}/5
+                          {CheckValue(
+                            item.id,
+                            items.item.id,
+                            userData,
+                            (child = "word")
+                          )}
+                          /5
                         </Text>
                       </View>
                     </View>
@@ -239,9 +256,7 @@ export default function MainListItem({ secondData }) {
                     }}
                     className="border w-1/2"
                   />
-                  <Text style={[Fonts.rabar, { color: colors.text }]}>
-                    کار
-                  </Text>
+                  <Text style={[Fonts.rabar, { color: colors.text }]}>کار</Text>
                   <View
                     style={{
                       borderColor: colors.placeholderColor,
@@ -253,12 +268,12 @@ export default function MainListItem({ secondData }) {
                   data={solveData(item.verb)}
                   horizontal
                   showsHorizontalScrollIndicator={false}
-                  renderItem={(items) => (
+                  renderItem={(verbitems) => (
                     <View className="items-center mx-4 space-y-3">
                       <TouchableOpacity
                         onPress={() =>
-                          nav.navigate("Learn", {
-                            verb: items.item,
+                          nav.navigate("Verb", {
+                            verb: verbitems.item,
                             mainData: data,
                             index: item.id,
                             level: secondData.id,
@@ -268,11 +283,21 @@ export default function MainListItem({ secondData }) {
                         className="relative justify-center items-center"
                       >
                         <CircularProgress
-                          value={CheckValue(item.id, items.item.id, userData)}
+                          value={CheckValue(
+                            item.id,
+                            verbitems.item.id,
+                            userData,
+                            (child = "verb"),
+                            verbitems.index
+                          )}
                           radius={50}
                           activeStrokeColor={
-                            ChangeColor(item.id, items.item.id, userData) ===
-                            "gold"
+                            ChangeColor(
+                              item.id,
+                              verbitems.item.id,
+                              userData,
+                              (child = "verb")
+                            ) === "gold"
                               ? "green"
                               : "gold"
                           }
@@ -282,13 +307,18 @@ export default function MainListItem({ secondData }) {
                           showProgressValue={false}
                           circleBackgroundColor={ChangeColor(
                             item.id,
-                            items.item.id,
-                            userData
+                            verbitems.item.id,
+                            userData,
+                            (child = "verb")
                           )}
                         />
                         <View className="absolute inset-0 flex items-center justify-center">
-                          {ChangeColor(item.id, items.item.id, userData) ===
-                          "gold" ? (
+                          {ChangeColor(
+                            item.id,
+                            verbitems.item.id,
+                            userData,
+                            (child = "verb")
+                          ) === "gold" ? (
                             <FontAwesome
                               name="check"
                               size={60}
@@ -301,7 +331,13 @@ export default function MainListItem({ secondData }) {
                       </TouchableOpacity>
                       <View>
                         <Text style={[Fonts.rabar, { color: colors.text }]}>
-                          {CheckValue(item.id, items.item.id, userData)}/5
+                          {CheckValue(
+                            item.id,
+                            verbitems.item.id,
+                            userData,
+                            (child = "verb")
+                          )}
+                          /5
                         </Text>
                       </View>
                     </View>
@@ -309,7 +345,6 @@ export default function MainListItem({ secondData }) {
                 />
               </View>
             )}
-        
           </View>
         )}
       />
