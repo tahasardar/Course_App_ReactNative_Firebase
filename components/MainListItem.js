@@ -23,6 +23,7 @@ export default function MainListItem({ secondData }) {
   const [userData, setUserData] = useState([]);
   const { isSetProgress } = useContext(AppContext);
   const [words, setWords] = useState([]);
+  const [verbs, setVerbs] = useState([])
 
   useEffect(() => {
     function getDataInsideLevels() {
@@ -79,9 +80,27 @@ export default function MainListItem({ secondData }) {
           alert(e);
         })
         .finally((e) => {
-          firebase.database().ref("words").off();
+          firebase.database().ref("Courses").off();
         });
     }
+    function gettingVerbs() {
+      firebase
+        .database()
+        .ref("Courses/English/verbs")
+        .once("value")
+        .then((e) => {
+          if (e.exists()) {
+            setVerbs(solveData(e.val()));
+          }
+        })
+        .catch((e) => {
+          alert(e);
+        })
+        .finally((e) => {
+          firebase.database().ref("Courses").off();
+        });
+    }
+    gettingVerbs();
     gettingWords();
   }, []);
 
@@ -132,15 +151,14 @@ export default function MainListItem({ secondData }) {
                 style={{ height: 12 }}
               />
             </View>
-
             {item.word && (
               <View>
-                <View className="p-4 flex-row justify-center items-center space-x-2 ">
+                <View className="p-4 mx-10 flex-row justify-center items-center space-x-2 ">
                   <View
                     style={{
                       borderColor: colors.placeholderColor,
                     }}
-                    className="border w-1/3"
+                    className="border w-1/2"
                   />
                   <Text style={[Fonts.rabar, { color: colors.text }]}>
                     پەیڤ
@@ -149,7 +167,7 @@ export default function MainListItem({ secondData }) {
                     style={{
                       borderColor: colors.placeholderColor,
                     }}
-                    className="border w-1/3"
+                    className="border w-1/2"
                   />
                 </View>
                 <FlatList
@@ -212,6 +230,86 @@ export default function MainListItem({ secondData }) {
                 />
               </View>
             )}
+            {item.verb && (
+              <View>
+                <View className="p-4 mx-10 flex-row justify-center items-center space-x-2 ">
+                  <View
+                    style={{
+                      borderColor: colors.placeholderColor,
+                    }}
+                    className="border w-1/2"
+                  />
+                  <Text style={[Fonts.rabar, { color: colors.text }]}>
+                    کار
+                  </Text>
+                  <View
+                    style={{
+                      borderColor: colors.placeholderColor,
+                    }}
+                    className="border w-1/2"
+                  />
+                </View>
+                <FlatList
+                  data={solveData(item.verb)}
+                  horizontal
+                  showsHorizontalScrollIndicator={false}
+                  renderItem={(items) => (
+                    <View className="items-center mx-4 space-y-3">
+                      <TouchableOpacity
+                        onPress={() =>
+                          nav.navigate("Learn", {
+                            verb: items.item,
+                            mainData: data,
+                            index: item.id,
+                            level: secondData.id,
+                            verbs: verbs,
+                          })
+                        }
+                        className="relative justify-center items-center"
+                      >
+                        <CircularProgress
+                          value={CheckValue(item.id, items.item.id, userData)}
+                          radius={50}
+                          activeStrokeColor={
+                            ChangeColor(item.id, items.item.id, userData) ===
+                            "gold"
+                              ? "green"
+                              : "gold"
+                          }
+                          duration={1000}
+                          progressValueColor={"#ecf0f1"}
+                          maxValue={5}
+                          showProgressValue={false}
+                          circleBackgroundColor={ChangeColor(
+                            item.id,
+                            items.item.id,
+                            userData
+                          )}
+                        />
+                        <View className="absolute inset-0 flex items-center justify-center">
+                          {ChangeColor(item.id, items.item.id, userData) ===
+                          "gold" ? (
+                            <FontAwesome
+                              name="check"
+                              size={60}
+                              color={"white"}
+                            />
+                          ) : (
+                            <AntDesign name="staro" size={50} color={"white"} />
+                          )}
+                        </View>
+                      </TouchableOpacity>
+                      <View>
+                        <Text style={[Fonts.rabar, { color: colors.text }]}>
+                          {CheckValue(item.id, items.item.id, userData)}/5
+                        </Text>
+                      </View>
+                    </View>
+                  )}
+                />
+              </View>
+            )}
+        
           </View>
         )}
       />

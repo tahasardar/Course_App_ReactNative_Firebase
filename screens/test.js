@@ -1,4 +1,20 @@
-const array = [1,2,3,4,6,7,8];
-array.shift()
-array.splice(0,0,3);
-console.log(array.slice(0,4))
+const data = [
+    {        
+        en:"I",
+        ku:'ئەز',
+    },
+    {   
+        en:"I am",
+        ku:'ئەز',
+    },
+    {   
+        en:"boy",
+        ku:'کور',
+    },
+    {   
+        en:"I am a boy",
+        ku:'ئەز کورم',
+    },
+    
+]
+console.log(data[0].en);

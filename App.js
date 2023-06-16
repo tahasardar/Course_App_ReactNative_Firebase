@@ -1,4 +1,4 @@
-import React, { useEffect, useLayoutEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { NavigationContainer } from "@react-navigation/native";
 import { useFonts } from "expo-font";
@@ -15,6 +15,7 @@ import Root from "./screens/Root";
 import Learn from "./screens/Learn";
 import SelectContext from "./context/SelectContext";
 import MeasureViewSize from "./screens/MeasureViewSize";
+import Verbs from "./screens/verbs";
 export default function App() {
   const Stack = createNativeStackNavigator();
   const [isDarkTheme, setIsDarkTheme] = useState(false);
@@ -28,7 +29,6 @@ export default function App() {
       setIsSetProgress,
     };
   });
-
   const [isFontLoaded] = useFonts({
     icourse: require("./fonts/icourse.ttf"),
     rabar: require("./fonts/rabar.ttf"),
@@ -76,6 +76,7 @@ export default function App() {
             <Stack.Screen name="LogIn" component={LogIn} />
             <Stack.Screen name="SignUp" component={SignUp} />
             <Stack.Screen name="Learn" component={Learn} />
+            <Stack.Screen name="Verbs" component={Verbs} />
             <Stack.Screen name="Size" component={MeasureViewSize} />
           </Stack.Navigator>
         </AppContext.Provider>
