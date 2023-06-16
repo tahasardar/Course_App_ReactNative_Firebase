@@ -55,7 +55,6 @@ export default function App() {
 
   if (!isFontLoaded) {
     return;
-  } else {
     Splash.hideAsync();
   }
 
